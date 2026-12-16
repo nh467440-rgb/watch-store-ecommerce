@@ -1,0 +1,254 @@
+﻿@model webBanHang.Models.ViewModels.NewsPostCreateViewModel
+
+<link rel="stylesheet" href="~/css/admin-news-post-form.css" asp-append-version="true" />
+
+@{
+    ViewData["Title"] = "Sửa bài viết";
+    var tags = ViewBag.Tags as List<webBanHang.Models.Entities.NewsTag>;
+}
+
+<div class="news-admin-page">
+    <div class="news-page-header">
+        <div>
+            <h1>Sửa bài viết</h1>
+            <p>Cập nhật nội dung, ảnh, thẻ và thông tin xuất bản.</p>
+        </div>
+        <a asp-action="Index" class="news-btn news-btn-secondary">Quay lại danh sách</a>
+    </div>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="ExistingThumbnail" type="hidden" />
+
+        <div class="news-layout-grid">
+            <div class="news-main">
+                <div class="news-card">
+                    <h3>Thông tin bài viết</h3>
+
+                    <div class="news-form-group">
+                        <label asp-for="Title">Tiêu đề</label>
+                        <input asp-for="Title" class="news-input" id="Title" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="news-form-group">
+                        <label asp-for="Slug">Slug</label>
+                        <input asp-for="Slug" class="news-input" id="Slug" />
+                        <small>Slug sẽ dùng cho đường dẫn bài viết.</small>
+                        <span asp-validation-for="Slug" class="text-danger"></span>
+                    </div>
+
+                    <div class="news-form-group">
+                        <label asp-for="Summary">Mô tả ngắn</label>
+                        <textarea asp-for="Summary" class="news-textarea" rows="4"></textarea>
+                    </div>
+                </div>
+
+                <div class="news-card">
+                    <h3>Nội dung bài viết</h3>
+
+                    <div class="news-form-group">
+                        <label asp-for="Content">Nội dung</label>
+                        <textarea asp-for="Content" id="ContentEditor"></textarea>
+                        <span asp-validation-for="Content" class="text-danger"></span>
+                        <small>Có thể chèn ảnh giữa nội dung, tiêu đề, danh sách, bảng, trích dẫn...</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="news-sidebar">
+                <div class="news-card">
+                    <h3>Xuất bản</h3>
+
+                    <div class="news-form-group">
+                        <label asp-for="Status">Trạng thái</label>
+                        <select asp-for="Status" class="news-select">
+                            <option value="draft">Nháp</option>
+                            <option value="published">Đăng ngay</option>
+                            <option value="scheduled">Lên lịch</option>
+                            <option value="hidden">Ẩn</option>
+                        </select>
+                    </div>
+
+                    <div class="news-form-group">
+                        <label asp-for="PublishedAt">Ngày đăng</label>
+                        <input asp-for="PublishedAt" type="datetime-local" class="news-input" />
+                    </div>
+
+                    <div class="news-checkbox-row">
+                        <input asp-for="IsVisible" />
+                        <label asp-for="IsVisible">Hiển thị bài viết</label>
+                    </div>
+
+                    <button type="submit" class="news-btn news-btn-primary">Cập nhật bài viết</button>
+                </div>
+
+                <div class="news-card">
+                    <h3>Phân loại</h3>
+
+                    <div class="news-form-group">
+                        <label asp-for="NewsSectionId">Chuyên mục</label>
+                        <select asp-for="NewsSectionId" asp-items="ViewBag.Sections" class="news-select"></select>
+                    </div>
+
+                    <div class="news-form-group">
+                        <label>Thẻ</label>
+
+                        <div class="news-tags-box">
+                            @if (tags != null && tags.Any())
+                            {
+                                foreach (var tag in tags)
+                                {
+                                    <label class="news-tag-item">
+                                        <input type="checkbox"
+                                               name="SelectedTagIds"
+                                               value="@tag.Id"
+                                        @(Model.SelectedTagIds.Contains(tag.Id) ? "checked" : null) />
+                                        <span>@tag.Name</span>
+                                    </label>
+                                }
+                            }
+                            else
+                            {
+                                <p>Chưa có thẻ nào.</p>
+                            }
+                        </div>
+
+                        <small>Tích chọn các thẻ muốn gắn cho bài viết.</small>
+                    </div>
+                </div>
+
+                <div class="news-card">
+                    <h3>Ảnh đại diện</h3>
+
+                    <div class="news-form-group">
+                        <label asp-for="ThumbnailFile">Chọn ảnh mới</label>
+                        <input asp-for="ThumbnailFile" type="file" class="news-input" accept="image/*" id="ThumbnailFile" />
+                    </div>
+
+                    <div class="news-thumbnail-preview-wrap">
+                        <img id="thumbnailPreview"
+                             src="@(string.IsNullOrEmpty(Model.ExistingThumbnail) ? "https://placehold.co/600x360?text=Preview" : Url.Content("~/HinhAnh/Post/" + Model.ExistingThumbnail))"
+                             alt="Preview ảnh đại diện"
+                             class="news-thumbnail-preview" />
+                    </div>
+
+                    <small>Nếu không chọn ảnh mới thì giữ nguyên ảnh cũ.</small>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+
+    <script>
+        function slugify(text) {
+            return text
+                .toString()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim()
+                .replace(/đ/g, "d")
+                .replace(/[^a-z0-9\\s-]/g, "")
+                .replace(/\\s+/g, "-")
+                .replace(/-+/g, "-");
+        }
+
+        class MyUploadAdapter {
+            constructor(loader) {
+                this.loader = loader;
+            }
+
+            upload() {
+                return this.loader.file.then(file => {
+                    return new Promise((resolve, reject) => {
+                        const data = new FormData();
+                        data.append("upload", file);
+
+                        fetch("/AdminNewsPosts/UploadEditorImage", {
+                            method: "POST",
+                            body: data
+                        })
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error("Upload ảnh thất bại.");
+                                }
+                                return response.json();
+                            })
+                            .then(result => {
+                                if (!result.url) {
+                                    reject("Server không trả về URL ảnh.");
+                                    return;
+                                }
+
+                                resolve({
+                                    default: result.url
+                                });
+                            })
+                            .catch(error => {
+                                reject(error.message || "Không thể upload ảnh.");
+                            });
+                    });
+                });
+            }
+
+            abort() {
+            }
+        }
+
+        function MyCustomUploadAdapterPlugin(editor) {
+            editor.plugins.get("FileRepository").createUploadAdapter = loader => {
+                return new MyUploadAdapter(loader);
+            };
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const titleInput = document.getElementById("Title");
+            const slugInput = document.getElementById("Slug");
+
+            if (titleInput && slugInput) {
+                titleInput.addEventListener("input", function () {
+                    if (!slugInput.dataset.edited) {
+                        slugInput.value = slugify(titleInput.value);
+                    }
+                });
+
+                slugInput.addEventListener("input", function () {
+                    slugInput.dataset.edited = "true";
+                });
+            }
+
+            const thumbnailInput = document.getElementById("ThumbnailFile");
+            const thumbnailPreview = document.getElementById("thumbnailPreview");
+
+            if (thumbnailInput && thumbnailPreview) {
+                thumbnailInput.addEventListener("change", function (e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        thumbnailPreview.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            const editorElement = document.querySelector("#ContentEditor");
+            if (editorElement) {
+                ClassicEditor
+                    .create(editorElement, {
+                        extraPlugins: [MyCustomUploadAdapterPlugin]
+                    })
+                    .catch(error => {
+                        console.error(error);
+                    });
+            }
+        });
+    </script>
+}

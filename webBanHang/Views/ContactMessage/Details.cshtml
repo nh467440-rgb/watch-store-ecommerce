@@ -1,0 +1,29 @@
+﻿@model webBanHang.Models.Entities.ContactMessage
+
+@{
+    ViewData["Title"] = "Chi tiết liên hệ";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/contact-message-admin.css" />
+}
+<h2>Chi tiết liên hệ</h2>
+
+<div class="card p-3">
+    <p><strong>Khách hàng:</strong> @Model.Name</p>
+    <p><strong>Email:</strong> @Model.Email</p>
+    <p><strong>Ngày gửi:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+
+    <p><strong>Nội dung khách gửi:</strong></p>
+    <div class="border p-3 mb-3">@Model.Message</div>
+
+    <p><strong>Nội dung đã phản hồi:</strong></p>
+    <div class="border p-3 mb-3">
+        @(string.IsNullOrEmpty(Model.Reply) ? "Chưa có phản hồi" : Model.Reply)
+    </div>
+
+    <p><strong>Trạng thái:</strong> @(Model.IsReplied ? "Đã phản hồi" : "Chưa phản hồi")</p>
+    <p><strong>Thời gian phản hồi:</strong> @(Model.RepliedAt?.ToString("dd/MM/yyyy HH:mm") ?? "—")</p>
+
+    <a asp-controller="ContactMessage" asp-action="Reply" asp-route-id="@Model.Id" class="btn btn-primary">Phản hồi</a>
+    <a asp-controller="ContactMessage" asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</div>

@@ -1,0 +1,77 @@
+﻿@model List<webBanHang.Models.ViewModels.CouponViewModel>
+
+<link rel="stylesheet" href="~/css/coupon.css?v=1" />
+
+<div class="coupon-header">
+    <h2>🎟️ Quản lý mã giảm giá</h2>
+    <a asp-controller="AdminCoupon" asp-action="Create" class="btn-create">+ Tạo mã mới</a>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Giảm</th>
+                <th>Đơn tối thiểu</th>
+                <th>Số lượng</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+                <th>Mô tả</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr class="@(c.IsActive ? "active" : "inactive")">
+
+                    <td><strong>@c.Code</strong></td>
+
+                    <td>
+                        @if (c.DiscountType == "percent")
+                        {
+                            <span class="discount-percent">@c.DiscountPercent%</span>
+                        }
+                        else
+                        {
+                            <span class="discount-amount">@string.Format("{0:N0}", c.DiscountAmount)đ</span>
+                        }
+                    </td>
+
+                    <td>@string.Format("{0:N0}", c.MinOrderValue)đ</td>
+
+                    <td>
+                        Còn @c.QuantityRemaining/@c.QuantityTotal
+                    </td>
+
+                    <td>
+                        @c.StartDate?.ToString("dd/MM/yyyy")
+                        →
+                        @c.ExpiryDate?.ToString("dd/MM/yyyy")
+                    </td>
+
+                    <td>
+                        <span class="status @(c.IsActive ? "active-status" : "inactive-status")">
+                            @(c.IsActive ? "ON" : "OFF")
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="coupon-desc">
+                            @(c.Description ?? "-")
+                        </span>
+                    </td>
+
+                    <td class="actions">
+                        <a asp-controller="AdminCoupon" asp-action="Edit" asp-route-id="@c.Id" class="btn-edit">✏️ Sửa</a>
+                        <a asp-controller="AdminCoupon" asp-action="Delete" asp-route-id="@c.Id" class="btn-delete">🗑️ Xóa</a>
+                        <a asp-controller="AdminCoupon" asp-action="Toggle" asp-route-id="@c.Id" class="btn-toggle">⏻ Bật/Tắt</a>
+                    </td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

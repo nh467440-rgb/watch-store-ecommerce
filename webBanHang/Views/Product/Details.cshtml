@@ -1,0 +1,565 @@
+﻿@model webBanHang.Models.Entities.Product
+@using webBanHang.Helpers
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-detail.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var now = DateTime.Now;
+    var isFavorite = ViewBag.IsFavorite != null && (bool)ViewBag.IsFavorite;
+    var isAdmin = User.IsInRole("Admin");
+
+    var productDiscount = Model.Discounts?
+        .Where(d => d.IsActive
+                 && d.VariantId == null
+                 && d.StartDate <= now
+                 && d.EndDate >= now)
+        .OrderByDescending(d => d.DiscountId)
+        .FirstOrDefault();
+
+    var productOriginalPrice = Model.Price;
+    var productFinalPrice = PriceHelper.GetFinalPrice(productOriginalPrice, productDiscount);
+    var productDiscountPercent = PriceHelper.GetDiscountPercent(productOriginalPrice, productFinalPrice);
+}
+
+<div class="product-detail-page">
+    <section class="product-detail-hero">
+        <div class="product-detail-hero-content">
+            <span class="product-detail-badge">Chi tiết sản phẩm</span>
+            <h1 class="product-detail-title">@Model.Name</h1>
+            <p class="product-detail-desc">
+                Xem thông tin sản phẩm, lựa chọn thuộc tính phù hợp và thêm nhanh vào giỏ hàng.
+            </p>
+        </div>
+    </section>
+
+    <div class="detail-wrapper">
+        <div class="detail-image">
+            @{
+                var mainImg = Model.Images != null && Model.Images.Any()
+                ? Model.Images.First().ImageUrl
+                : Url.Content(Model.ImageUrl ?? "/HinhAnh/no-image.png");
+            }
+
+            <div class="main-img-box">
+                <img id="mainImage" src="@mainImg" alt="@Model.Name" />
+            </div>
+
+            @if (Model.Images != null && Model.Images.Count > 1)
+            {
+                <div class="thumb-list">
+                    @foreach (var img in Model.Images)
+                    {
+                        <img src="@img.ImageUrl"
+                             class="thumb-img"
+                             alt="Thumbnail"
+                             onclick="changeImage('@img.ImageUrl')" />
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="detail-content">
+            <div class="product-header-block">
+                <h2>@Model.Name</h2>
+
+                @if (TempData["FavoriteSuccess"] != null)
+                {
+                    <div class="alert alert-success">@TempData["FavoriteSuccess"]</div>
+                }
+
+                @if (TempData["FavoriteError"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["FavoriteError"]</div>
+                }
+            </div>
+
+            <div id="priceDisplay" class="detail-price">
+                @if (productFinalPrice < productOriginalPrice)
+                {
+                    <div class="price-total">
+                        @productFinalPrice.ToString("N0") đ
+                    </div>
+                    <div class="price-breakdown price-breakdown-inline">
+                        <span class="old-price">
+                            @productOriginalPrice.ToString("N0") đ
+                        </span>
+                        <span class="discount-badge">
+                            -@productDiscountPercent%
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <div class="price-total">@productOriginalPrice.ToString("N0") đ</div>
+                }
+            </div>
+
+            <form asp-controller="Cart" asp-action="Add" method="post" class="cart-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ProductId" />
+                <input type="hidden" name="variantId" id="variantId" value="" />
+
+                @if (Model.ProductVariants == null || !Model.ProductVariants.Any())
+                {
+                    <div class="no-variant-section">
+                        <div class="stock-status">
+                            📦 Còn <strong>@Model.Quantity</strong> sản phẩm
+                        </div>
+
+                        <div class="quantity-section">
+                            <label>Số lượng:</label>
+                            <input type="number"
+                                   name="quantity"
+                                   id="quantityInput"
+                                   value="1"
+                                   min="1"
+                                   class="quantity-input" />
+                        </div>
+
+                        @if (!isAdmin)
+                        {
+                            <div class="action-row">
+                                <button type="submit"
+                                        class="add-to-cart-btn flex-grow-1 @(Model.Quantity <= 0 ? "disabled" : "")">
+                                    🛒 Thêm vào giỏ (@productFinalPrice.ToString("N0") đ)
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    var attributes = Model.ProductVariants
+                    .Where(v => v.IsActive)
+                    .SelectMany(v => v.VariantValues)
+                    .Select(vv => vv.Value.Attribute)
+                    .Distinct()
+                    .ToList();
+
+                    @foreach (var attr in attributes)
+                    {
+                        <div class="attribute-group">
+                            <b>@attr.AttributeName:</b>
+                            <div class="attribute-options">
+                                @{
+                                    var values = Model.ProductVariants
+                                    .Where(v => v.IsActive)
+                                    .SelectMany(v => v.VariantValues)
+                                    .Where(vv => vv.Value.AttributeId == attr.AttributeId)
+                                    .Select(vv => vv.Value)
+                                    .GroupBy(x => x.ValueId)
+                                    .Select(g => g.First())
+                                    .ToList();
+                                }
+
+                                @foreach (var val in values)
+                                {
+                                    var isOutOfStock = !Model.ProductVariants.Any(v =>
+                                    v.StockQuantity > 0 &&
+                                    v.VariantValues.Any(x => x.ValueId == val.ValueId));
+
+                                    <label class="attr-label @(isOutOfStock ? "out-of-stock" : "")">
+                                        <input type="radio"
+                                               class="attr-input"
+                                               name="attr_@attr.AttributeId"
+                                               value="@val.ValueId"
+                                               data-attribute="@attr.AttributeId"
+                                        @(isOutOfStock ? "disabled" : null) />
+                                        <span>@val.ValueName</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="quantity-section">
+                        <label for="quantityInput">Số lượng:</label>
+                        <input type="number"
+                               name="quantity"
+                               id="quantityInput"
+                               value="1"
+                               min="1"
+                               max="@Model.Quantity"
+                               class="quantity-input" />
+                        <span id="stockInfo" class="stock-info">Chọn thuộc tính để xem tồn kho</span>
+                    </div>
+
+                    @if (!isAdmin)
+                    {
+                        <div class="action-row">
+                            <button type="submit" class="add-to-cart-btn flex-grow-1" id="addToCartBtn">
+                                🛒 Thêm vào giỏ
+                            </button>
+                        </div>
+                    }
+                }
+            </form>
+
+            @if (User.IsInRole("Customer"))
+            {
+                <form asp-controller="Favorite" asp-action="Toggle" method="post" class="favorite-form-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.ProductId" />
+                    <button type="submit" class="favorite-btn @(isFavorite ? "active" : "")" title="Yêu thích">
+                        @(isFavorite ? "❤️" : "🤍")
+                    </button>
+                    <a asp-controller="Favorite" asp-action="Index" class="favorite-link-page">
+                        Xem sản phẩm yêu thích
+                    </a>
+                </form>
+            }
+        </div>
+    </div>
+
+    @{
+        var reviewCount = Model.Reviews?.Count ?? 0;
+        var avgRating = (Model.Reviews != null && Model.Reviews.Any())
+        ? Model.Reviews.Average(r => r.Rating)
+        : 0;
+    }
+
+    <div class="detail-extra-section">
+        <div class="product-description card-block">
+            <h4>Mô tả sản phẩm</h4>
+            <p>
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "Sản phẩm chưa có mô tả."
+                    : Model.Description)
+            </p>
+        </div>
+
+        <div class="product-rating-summary card-block">
+            <h4>Đánh giá sản phẩm</h4>
+            @if (reviewCount > 0)
+            {
+                <div class="rating-overview">
+                    <span class="rating-score">@avgRating.ToString("0.0")/5</span>
+                    <span class="rating-stars">
+                        @{
+                            var rounded = (int)Math.Round(avgRating);
+                        }
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= rounded)
+                            {
+                                <span>⭐</span>
+                            }
+                            else
+                            {
+                                <span>☆</span>
+                            }
+                        }
+                    </span>
+                    <span class="rating-count">(@reviewCount đánh giá)</span>
+                </div>
+            }
+            else
+            {
+                <p>Chưa có đánh giá nào.</p>
+            }
+        </div>
+
+        <div class="review-section card-block">
+            <h3>Viết đánh giá</h3>
+
+            @if (TempData["ReviewSuccess"] != null)
+            {
+                <div class="alert alert-success">@TempData["ReviewSuccess"]</div>
+            }
+
+            @if (TempData["ReviewError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["ReviewError"]</div>
+            }
+
+            <form asp-controller="Product" asp-action="AddReview" method="post" class="review-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.ProductId" />
+
+                <div class="review-rating mb-3">
+                    <label for="rating"><b>Số sao:</b></label>
+                    <select name="rating" id="rating" class="form-control" required>
+                        <option value="">-- Chọn số sao --</option>
+                        <option value="5">5 sao - Rất tốt</option>
+                        <option value="4">4 sao - Tốt</option>
+                        <option value="3">3 sao - Bình thường</option>
+                        <option value="2">2 sao - Chưa tốt</option>
+                        <option value="1">1 sao - Kém</option>
+                    </select>
+                </div>
+
+                <div class="review-comment mb-3">
+                    <label for="comment"><b>Bình luận:</b></label>
+                    <textarea name="comment"
+                              id="comment"
+                              rows="4"
+                              class="form-control"
+                              placeholder="Nhập cảm nhận của bạn về sản phẩm..."
+                              required></textarea>
+                </div>
+
+                <button type="submit" class="submit-review-btn">Gửi đánh giá</button>
+            </form>
+
+            <hr />
+
+            <h3 class="mt-4">Nhận xét của khách hàng</h3>
+
+            @if (Model.Reviews != null && Model.Reviews.Any())
+            {
+                @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                {
+                    <div class="review-item">
+                        <div class="review-header">
+                            <strong>@(string.IsNullOrWhiteSpace(review.UserName) ? "Khách" : review.UserName)</strong>
+                            <span class="review-date"> - @review.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+
+                        <div class="review-stars">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= review.Rating)
+                                {
+                                    <span>⭐</span>
+                                }
+                                else
+                                {
+                                    <span>☆</span>
+                                }
+                            }
+                        </div>
+
+                        <div class="review-comment-text">
+                            @review.Comment
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>Chưa có bình luận nào cho sản phẩm này.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    @{
+        var variantData = Model.ProductVariants != null && Model.ProductVariants.Any()
+        ? Model.ProductVariants
+        .Where(v => v.IsActive)
+        .Select(v =>
+        {
+            var variantDiscount = Model.Discounts?
+        .Where(d => d.IsActive
+        && d.VariantId == v.VariantId
+        && d.StartDate <= now
+        && d.EndDate >= now)
+        .OrderByDescending(d => d.DiscountId)
+        .FirstOrDefault();
+
+            var attributeExtraPrice = v.Price;
+            var originalTotalPrice = Model.Price + attributeExtraPrice;
+            var appliedDiscount = variantDiscount ?? productDiscount;
+            var finalTotalPrice = PriceHelper.GetFinalPrice(originalTotalPrice, appliedDiscount);
+
+            return new
+            {
+                id = v.VariantId,
+                attributeExtraPrice = attributeExtraPrice,
+                originalPrice = originalTotalPrice,
+                finalPrice = finalTotalPrice,
+                stock = v.StockQuantity,
+                values = v.VariantValues.Select(x => x.ValueId).ToArray()
+            };
+        })
+        .ToArray()
+        : new object[0];
+    }
+
+        const variants = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(variantData));
+    const baseOriginalPrice = @productOriginalPrice;
+    const baseFinalPrice = @productFinalPrice;
+
+    function formatPrice(price) {
+        return Number(price || 0).toLocaleString() + " đ";
+    }
+
+    const hasVariants = @((Model.ProductVariants != null && Model.ProductVariants.Any()) ? "true" : "false");
+
+    if (hasVariants) {
+        const priceEl = document.getElementById("priceDisplay");
+        const variantInput = document.getElementById("variantId");
+        const quantityInput = document.getElementById("quantityInput");
+        const stockInfo = document.getElementById("stockInfo");
+        const form = document.querySelector(".cart-form");
+        const addToCartBtn = document.getElementById("addToCartBtn");
+
+        function renderPrice(originalPrice, finalPrice, extraPrice = null) {
+            if (finalPrice < originalPrice) {
+                const percent = Math.round(((originalPrice - finalPrice) / originalPrice) * 100);
+
+                if (extraPrice !== null) {
+                    priceEl.innerHTML = `
+                                <div class="price-total">
+                                    ${formatPrice(finalPrice)}
+                                </div>
+                                <div class="price-breakdown price-breakdown-inline">
+                                    <span class="old-price">
+                                        ${formatPrice(originalPrice)}
+                                    </span>
+                                    <span class="discount-badge">
+                                        -${percent}%
+                                    </span>
+                                </div>
+                                <div class="price-breakdown price-breakdown-note">
+                                    <span class="base-price">Giá gốc: ${formatPrice(baseOriginalPrice)}</span>
+                                    <span class="variant-price">+ Thuộc tính: ${formatPrice(extraPrice)}</span>
+                                </div>
+                            `;
+                } else {
+                    priceEl.innerHTML = `
+                                <div class="price-total">
+                                    ${formatPrice(finalPrice)}
+                                </div>
+                                <div class="price-breakdown price-breakdown-inline">
+                                    <span class="old-price">
+                                        ${formatPrice(originalPrice)}
+                                    </span>
+                                    <span class="discount-badge">
+                                        -${percent}%
+                                    </span>
+                                </div>
+                            `;
+                }
+            } else {
+                if (extraPrice !== null) {
+                    priceEl.innerHTML = `
+                                <div class="price-total">${formatPrice(originalPrice)}</div>
+                                <div class="price-breakdown price-breakdown-note">
+                                    <span class="base-price">Giá gốc: ${formatPrice(baseOriginalPrice)}</span>
+                                    <span class="variant-price">+ Thuộc tính: ${formatPrice(extraPrice)}</span>
+                                </div>
+                            `;
+                } else {
+                    priceEl.innerHTML = `<div class="price-total">${formatPrice(originalPrice)}</div>`;
+                }
+            }
+        }
+
+        function updatePriceDisplay(variantOriginalPrice = null, variantFinalPrice = null, extraPrice = null) {
+            if (variantOriginalPrice !== null && variantFinalPrice !== null) {
+                renderPrice(variantOriginalPrice, variantFinalPrice, extraPrice);
+            } else {
+                renderPrice(baseOriginalPrice, baseFinalPrice, null);
+            }
+        }
+
+        function handleAttributeChange() {
+            const selectedValues = Array.from(document.querySelectorAll(".attr-input:checked"))
+                .map(input => parseInt(input.value));
+
+            const matchedVariant = variants.find(variant => {
+                if (!variant || !variant.values) return false;
+                return selectedValues.length === variant.values.length &&
+                    selectedValues.every(val => variant.values.includes(val));
+            });
+
+            if (matchedVariant && matchedVariant.id) {
+                variantInput.value = matchedVariant.id;
+                updatePriceDisplay(
+                    matchedVariant.originalPrice,
+                    matchedVariant.finalPrice,
+                    matchedVariant.attributeExtraPrice
+                );
+
+                const maxQty = Math.max(1, matchedVariant.stock);
+                quantityInput.max = maxQty;
+                quantityInput.value = Math.min(Number(quantityInput.value || 1), maxQty);
+
+                if (matchedVariant.stock <= 0) {
+                    stockInfo.textContent = "Hết hàng";
+                    stockInfo.className = "stock-info out-of-stock";
+
+                    if (addToCartBtn) {
+                        addToCartBtn.disabled = true;
+                        addToCartBtn.textContent = "❌ Hết hàng";
+                    }
+                } else if (matchedVariant.stock <= 5) {
+                    stockInfo.textContent = `Chỉ còn ${matchedVariant.stock}`;
+                    stockInfo.className = "stock-info low-stock";
+
+                    if (addToCartBtn) {
+                        addToCartBtn.disabled = false;
+                        addToCartBtn.textContent = `🛒 Thêm vào giỏ (${formatPrice(matchedVariant.finalPrice)})`;
+                    }
+                } else {
+                    stockInfo.textContent = `Còn ${matchedVariant.stock}`;
+                    stockInfo.className = "stock-info in-stock";
+
+                    if (addToCartBtn) {
+                        addToCartBtn.disabled = false;
+                        addToCartBtn.textContent = `🛒 Thêm vào giỏ (${formatPrice(matchedVariant.finalPrice)})`;
+                    }
+                }
+            } else {
+                variantInput.value = "";
+                updatePriceDisplay(null, null, null);
+                quantityInput.max = 999;
+                quantityInput.value = 1;
+                stockInfo.textContent = "Chọn thuộc tính để xem tồn kho";
+                stockInfo.className = "stock-info";
+
+                if (addToCartBtn) {
+                    addToCartBtn.disabled = false;
+                    addToCartBtn.textContent = `🛒 Thêm vào giỏ (${formatPrice(baseFinalPrice)})`;
+                }
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".attr-input").forEach(input => {
+                input.addEventListener("change", handleAttributeChange);
+            });
+
+            quantityInput.addEventListener("input", function () {
+                const maxQty = parseInt(this.max) || 999;
+                if (this.value > maxQty) this.value = maxQty;
+                if (this.value < 1) this.value = 1;
+            });
+
+            form.addEventListener("submit", function (e) {
+                const qty = parseInt(quantityInput.value);
+
+                if (variants.length > 0 && !variantInput.value) {
+                    e.preventDefault();
+                    alert("❌ Vui lòng chọn thuộc tính!");
+                    return;
+                }
+
+                const maxQty = parseInt(quantityInput.max || 999);
+
+                if (qty > maxQty) {
+                    e.preventDefault();
+                    alert("❌ Vượt quá tồn kho!");
+                    return;
+                }
+            });
+
+            updatePriceDisplay(null, null, null);
+            handleAttributeChange();
+        });
+    }
+
+    function changeImage(url) {
+        document.getElementById("mainImage").src = url;
+        document.querySelectorAll(".thumb-img").forEach(img => {
+            img.classList.remove("active");
+            if (img.src === url) img.classList.add("active");
+        });
+    }
+</script>

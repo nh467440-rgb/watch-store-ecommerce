@@ -1,0 +1,71 @@
+﻿@model webBanHang.Models.Entities.Banner
+
+@{
+    ViewData["Title"] = "Thêm Banner";
+}
+
+<link rel="stylesheet" href="~/css/admin-banner.css" />
+
+<h2 class="banner-page-title">➕ Thêm Banner</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="banner-form-card">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">Tiêu đề lớn</label>
+        <input asp-for="Title" class="form-control" placeholder="Ví dụ: Camera an ninh thế hệ mới" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Subtitle" class="form-label">Tiêu đề phụ</label>
+        <input asp-for="Subtitle" class="form-control" placeholder="Ví dụ: Công nghệ AI - Bảo mật tối ưu" />
+        <span asp-validation-for="Subtitle" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Nội dung banner</label>
+        <textarea asp-for="Description" class="form-control" rows="4"
+                  placeholder="Ví dụ: Khám phá các dòng camera chính hãng với độ phân giải sắc nét, quan sát ban đêm tốt và nhiều ưu đãi hấp dẫn."></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ButtonText" class="form-label">Nội dung nút CTA</label>
+        <input asp-for="ButtonText" class="form-control" placeholder="Ví dụ: Mua ngay / Xem sản phẩm / Khám phá ngay" />
+        <span asp-validation-for="ButtonText" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="LinkUrl" class="form-label">Link của nút</label>
+        <input asp-for="LinkUrl" class="form-control" placeholder="/Product/Index hoặc https://..." />
+        <span asp-validation-for="LinkUrl" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ảnh banner</label>
+        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+        <small class="banner-help-text">Khuyến nghị ảnh ngang kích thước khoảng 1600 x 650 px.</small>
+        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DisplayOrder" class="form-label">Thứ tự hiển thị</label>
+        <input asp-for="DisplayOrder" class="form-control" />
+        <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Hiển thị banner</label>
+    </div>
+
+    <div class="banner-form-actions">
+        <button type="submit" class="btn btn-success">💾 Lưu banner</button>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

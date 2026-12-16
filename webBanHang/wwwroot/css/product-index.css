@@ -1,0 +1,138 @@
+﻿.product-toolbar {
+    margin-bottom: 24px;
+}
+
+.product-filter-form {
+    width: 100%;
+}
+
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #222;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .filter-chip:hover {
+        background: #e5e7eb;
+    }
+
+    .filter-chip.active {
+        background: #111827;
+        color: #fff;
+    }
+
+.category-section {
+    margin-bottom: 36px;
+}
+
+.category-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f1f1f1;
+}
+
+    .category-section-header h3 {
+        margin: 0;
+        font-size: 24px;
+    }
+
+    .category-section-header span {
+        color: #777;
+        font-size: 14px;
+    }
+
+.old-price {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.empty-product-box {
+    padding: 24px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 12px;
+}
+
+.delete-form {
+    display: inline;
+}
+
+/* ===== PRODUCT FILTER SAFE FIX ===== */
+.product-filter-list-safe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.product-filter-item-safe {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    flex: 0 0 auto;
+    max-width: max-content;
+    min-width: fit-content;
+    align-self: flex-start;
+    white-space: nowrap;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #222;
+    text-decoration: none;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: all 0.2s ease;
+}
+
+    .product-filter-item-safe:hover {
+        background: #e5e7eb;
+        color: #222;
+        text-decoration: none;
+    }
+
+    .product-filter-item-safe.active {
+        background: #111827;
+        color: #fff;
+    }
+
+@media (max-width: 768px) {
+    .category-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .filter-group {
+        gap: 8px;
+    }
+
+    .filter-chip {
+        font-size: 14px;
+        padding: 8px 14px;
+    }
+
+    .product-filter-list-safe {
+        gap: 8px;
+    }
+
+    .product-filter-item-safe {
+        font-size: 14px;
+        padding: 8px 14px;
+    }
+}

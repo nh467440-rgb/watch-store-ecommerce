@@ -1,0 +1,225 @@
+﻿@model webBanHang.Models.Entities.Product
+@using webBanHang.Helpers
+
+@{
+    var now = DateTime.Now;
+    var isFavorite = ViewBag.IsFavorite != null && (bool)ViewBag.IsFavorite;
+
+    var productDiscount = Model.Discounts?
+        .Where(d => d.IsActive
+                 && d.VariantId == null
+                 && d.StartDate <= now
+                 && d.EndDate >= now)
+        .OrderByDescending(d => d.DiscountId)
+        .FirstOrDefault();
+
+    var productOriginalPrice = Model.Price;
+    var productFinalPrice = PriceHelper.GetFinalPrice(productOriginalPrice, productDiscount);
+    var productDiscountPercent = PriceHelper.GetDiscountPercent(productOriginalPrice, productFinalPrice);
+
+    var mainImg = Model.Images != null && Model.Images.Any()
+        ? Model.Images.First().ImageUrl
+        : Url.Content(Model.ImageUrl ?? "/HinhAnh/no-image.png");
+
+    var variantsJson = System.Text.Json.JsonSerializer.Serialize(
+        Model.ProductVariants != null && Model.ProductVariants.Any()
+            ? Model.ProductVariants
+                .Where(v => v.IsActive)
+             .Select(v =>
+        {
+    var variantDiscount = Model.Discounts?
+        .Where(d => d.IsActive
+                 && d.VariantId == v.VariantId
+                 && d.StartDate <= now
+                 && d.EndDate >= now)
+        .OrderByDescending(d => d.DiscountId)
+        .FirstOrDefault();
+
+    var attributeExtraPrice = v.Price;
+    var originalTotalPrice = Model.Price + attributeExtraPrice;
+    var appliedDiscount = variantDiscount ?? productDiscount;
+    var finalTotalPrice = PriceHelper.GetFinalPrice(originalTotalPrice, appliedDiscount);
+
+    return new
+    {
+        id = v.VariantId,
+        attributeExtraPrice,
+        originalPrice = originalTotalPrice,
+        finalPrice = finalTotalPrice,
+        stock = v.StockQuantity,
+        values = v.VariantValues.Select(x => x.ValueId).ToArray()
+    };
+        })
+                .ToArray()
+            : new object[0]
+    );
+}
+
+<div class="quickview-product">
+    <input type="hidden" id="quickViewBaseOriginalPrice" value="@productOriginalPrice" />
+    <input type="hidden" id="quickViewBaseFinalPrice" value="@productFinalPrice" />
+    <input type="hidden" id="quickViewHasVariants" value="@((Model.ProductVariants != null && Model.ProductVariants.Any()).ToString().ToLower())" />
+    <script type="application/json" id="quickViewVariantsData">@Html.Raw(variantsJson)</script>
+
+    <div class="detail-wrapper quickview-wrapper">
+        <div class="detail-image quickview-image">
+            <div class="main-img-box">
+                <img id="quickViewMainImage" src="@mainImg" alt="@Model.Name" />
+            </div>
+
+            @if (Model.Images != null && Model.Images.Count > 1)
+            {
+                <div class="thumb-list">
+                    @foreach (var img in Model.Images)
+                    {
+                        var isActive = img.ImageUrl == mainImg;
+                        <img src="@img.ImageUrl"
+                             class="thumb-img @(isActive ? "active" : "")"
+                             alt="Thumbnail"
+                             data-img="@img.ImageUrl" />
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="detail-content quickview-detail-content">
+            <div class="product-header-block">
+                <h2>@Model.Name</h2>
+            </div>
+
+            <div id="quickViewPriceDisplay" class="detail-price">
+                @if (productFinalPrice < productOriginalPrice)
+                {
+                    <div class="price-total">@productFinalPrice.ToString("N0") đ</div>
+                    <div class="price-breakdown price-breakdown-inline">
+                        <span class="old-price">@productOriginalPrice.ToString("N0") đ</span>
+                        <span class="discount-badge">-@productDiscountPercent%</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="price-total">@productOriginalPrice.ToString("N0") đ</div>
+                }
+            </div>
+
+            <form asp-controller="Cart" asp-action="Add" method="post" class="cart-form quickview-cart-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ProductId" />
+                <input type="hidden" name="variantId" id="quickViewVariantId" value="" />
+
+                @if (Model.ProductVariants == null || !Model.ProductVariants.Any())
+                {
+                    <div class="no-variant-section">
+                        <div class="stock-status">
+                            📦 Còn <strong>@Model.Quantity</strong> sản phẩm
+                        </div>
+
+                        <div class="quantity-section">
+                            <label for="quickViewQuantityInput">Số lượng:</label>
+                            <input type="number"
+                                   name="quantity"
+                                   id="quickViewQuantityInput"
+                                   value="1"
+                                   min="1"
+                                   max="@(Math.Max(1, Model.Quantity))"
+                                   class="quantity-input" />
+                        </div>
+
+                        <div class="action-row">
+                            <button type="submit"
+                                    class="add-to-cart-btn flex-grow-1 @(Model.Quantity <= 0 ? "disabled" : "")"
+                            @(Model.Quantity <= 0 ? "disabled" : null)>
+                                @(Model.Quantity <= 0
+                                    ? "❌ Hết hàng"
+                                    : $"🛒 Thêm vào giỏ ({productFinalPrice.ToString("N0")} đ)")
+                            </button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    var attributes = Model.ProductVariants
+                    .Where(v => v.IsActive)
+                    .SelectMany(v => v.VariantValues)
+                    .Select(vv => vv.Value.Attribute)
+                    .Distinct()
+                    .ToList();
+
+                    @foreach (var attr in attributes)
+                    {
+                        <div class="attribute-group">
+                            <b>@attr.AttributeName:</b>
+                            <div class="attribute-options">
+                                @{
+                                    var values = Model.ProductVariants
+                                    .Where(v => v.IsActive)
+                                    .SelectMany(v => v.VariantValues)
+                                    .Where(vv => vv.Value.AttributeId == attr.AttributeId)
+                                    .Select(vv => vv.Value)
+                                    .GroupBy(x => x.ValueId)
+                                    .Select(g => g.First())
+                                    .ToList();
+                                }
+
+                                @foreach (var val in values)
+                                {
+                                    var isOutOfStock = !Model.ProductVariants.Any(v =>
+                                    v.StockQuantity > 0 &&
+                                    v.VariantValues.Any(x => x.ValueId == val.ValueId));
+
+                                    <label class="attr-label @(isOutOfStock ? "out-of-stock" : "")">
+                                        <input type="radio"
+                                               class="attr-input quickview-attr-input"
+                                               name="attr_@attr.AttributeId"
+                                               value="@val.ValueId"
+                                               data-attribute="@attr.AttributeId"
+                                        @(isOutOfStock ? "disabled" : null) />
+                                        <span>@val.ValueName</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="quantity-section">
+                        <label for="quickViewQuantityInput">Số lượng:</label>
+                        <input type="number"
+                               name="quantity"
+                               id="quickViewQuantityInput"
+                               value="1"
+                               min="1"
+                               max="@Model.Quantity"
+                               class="quantity-input" />
+                        <span id="quickViewStockInfo" class="stock-info">Chọn thuộc tính để xem tồn kho</span>
+                    </div>
+
+                    <div class="action-row">
+                        <button type="submit" class="add-to-cart-btn flex-grow-1" id="quickViewAddToCartBtn">
+                            🛒 Thêm vào giỏ
+                        </button>
+                    </div>
+                }
+            </form>
+
+            <div class="quickview-extra-actions">
+                <a asp-controller="Product"
+                   asp-action="Details"
+                   asp-route-id="@Model.ProductId"
+                   class="btn-detail">
+                    Xem trang chi tiết
+                </a>
+
+                @if (User.IsInRole("Customer"))
+                {
+                    <form asp-controller="Favorite" asp-action="Toggle" method="post" class="favorite-form-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.ProductId" />
+                        <button type="submit" class="favorite-btn @(isFavorite ? "active" : "")" title="Yêu thích">
+                            @(isFavorite ? "❤️" : "🤍")
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

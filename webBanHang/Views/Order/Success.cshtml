@@ -1,0 +1,52 @@
+﻿@model webBanHang.Models.Entities.Order
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/success.css" asp-append-version="true" />
+}
+
+<div class="success-page">
+    <div class="success-card">
+        <div class="success-icon">✔</div>
+
+        <h1 class="success-title">Đặt hàng thành công!</h1>
+
+        <p class="success-text">
+            Cảm ơn bạn đã mua hàng 🎉
+        </p>
+        <p class="success-subtext">
+            Nếu bạn chọn <b>QR</b>, vui lòng kiểm tra và chuyển khoản để đơn được xử lý nhanh hơn.
+        </p>
+
+        <div class="success-summary">
+            <div class="success-summary-item">
+                <span>Mã đơn</span>
+                <strong>#@Model.OrderCode</strong>
+            </div>
+            <div class="success-summary-item">
+                <span>Tổng tiền</span>
+                <strong>@Model.TotalAmount.ToString("N0") đ</strong>
+            </div>
+            <div class="success-summary-item">
+                <span>Trạng thái</span>
+                <strong>Đang xử lý</strong>
+            </div>
+            <div class="success-summary-item">
+                <span>Thời gian xử lý</span>
+                <strong>5 - 15 phút</strong>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <a asp-controller="Product" asp-action="Index" class="btn-shop">
+                🛍 Tiếp tục mua
+            </a>
+
+            <a asp-controller="Order" asp-action="History" class="btn-order-history">
+                📄 Lịch sử đơn
+            </a>
+        </div>
+    </div>
+</div>

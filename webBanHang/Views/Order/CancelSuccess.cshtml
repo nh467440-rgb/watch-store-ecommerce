@@ -1,0 +1,64 @@
+﻿@model webBanHang.Models.Entities.Order
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/order-cancel-success.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Hủy đơn hàng thành công";
+    var isQrPayment = Model.PaymentMethod == "QR";
+}
+
+<div class="cancel-success-page">
+    <div class="cancel-success-card">
+        <div class="cancel-success-icon">✓</div>
+
+        <h1>Hủy đơn hàng thành công</h1>
+        <p class="cancel-success-desc">
+            Đơn hàng <strong>#@Model.OrderCode</strong> của bạn đã được cập nhật sang trạng thái <strong>Đã hủy</strong>.
+        </p>
+
+        <div class="cancel-success-info">
+            <div class="cancel-success-row">
+                <span>Mã đơn</span>
+                <strong>#@Model.OrderCode</strong>
+            </div>
+            <div class="cancel-success-row">
+                <span>Ngày đặt</span>
+                <strong>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+            <div class="cancel-success-row">
+                <span>Phương thức thanh toán</span>
+                <strong>@(Model.PaymentMethod == "COD" ? "Thanh toán khi nhận hàng" : "Chuyển khoản QR")</strong>
+            </div>
+            <div class="cancel-success-row">
+                <span>Tổng tiền</span>
+                <strong>@Model.TotalAmount.ToString("N0") đ</strong>
+            </div>
+            <div class="cancel-success-row">
+                <span>Trạng thái</span>
+                <strong class="cancelled-text">@Model.Status</strong>
+            </div>
+        </div>
+
+        @if (isQrPayment)
+        {
+            <div class="refund-note">
+                <h3>Lưu ý hoàn tiền</h3>
+                <p>
+                    Đơn hàng này được thanh toán bằng <strong>QR</strong>. Shop sẽ liên hệ lại qua <strong>email</strong> của bạn để xác nhận và xử lý hoàn tiền nếu cần.
+                </p>
+            </div>
+        }
+
+        <div class="cancel-success-actions">
+            <a asp-controller="Order" asp-action="History" class="btn-back-history">
+                Xem lịch sử đơn hàng
+            </a>
+
+            <a asp-controller="Product" asp-action="Index" class="btn-continue-shopping">
+                Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</div>

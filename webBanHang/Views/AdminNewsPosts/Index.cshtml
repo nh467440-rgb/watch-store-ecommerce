@@ -1,0 +1,158 @@
+﻿@model IEnumerable<webBanHang.Models.Entities.NewsPost>
+
+<link rel="stylesheet" href="~/css/news-admin-index.css" asp-append-version="true" />
+
+@{
+    ViewData["Title"] = "Quản lý tin tức";
+    var sections = ViewBag.Sections as List<webBanHang.Models.Entities.NewsSection>;
+
+    int totalPosts = ViewBag.TotalPosts ?? 0;
+    int publishedPosts = ViewBag.PublishedPosts ?? 0;
+    int totalSections = ViewBag.TotalSections ?? 0;
+    int totalTags = ViewBag.TotalTags ?? 0;
+}
+
+<div class="news-index-page">
+    <div class="news-index-header">
+        <div>
+            <h1>Quản lý tin tức</h1>
+            <p>Quản lý bài viết, chuyên mục và thẻ tin tức trong cùng một nơi.</p>
+        </div>
+    </div>
+
+    <div class="news-dashboard-grid">
+        <div class="news-stat-card">
+            <span class="news-stat-label">Tổng bài viết</span>
+            <strong>@totalPosts</strong>
+        </div>
+
+        <div class="news-stat-card">
+            <span class="news-stat-label">Bài đã đăng</span>
+            <strong>@publishedPosts</strong>
+        </div>
+
+        <div class="news-stat-card">
+            <span class="news-stat-label">Chuyên mục tin tức</span>
+            <strong>@totalSections</strong>
+        </div>
+
+        <div class="news-stat-card">
+            <span class="news-stat-label">Thẻ tin tức</span>
+            <strong>@totalTags</strong>
+        </div>
+    </div>
+
+    <div class="news-quick-actions">
+        <a asp-action="Create" class="news-btn news-btn-primary">➕ Thêm tin tức</a>
+        <a asp-controller="AdminNewsSections" asp-action="Index" class="news-btn news-btn-secondary">📁 Chuyên mục tin tức</a>
+        <a asp-controller="AdminNewsTags" asp-action="Index" class="news-btn news-btn-secondary">🏷️ Thẻ tin tức</a>
+    </div>
+
+    <div class="news-index-card">
+        <form method="get" class="news-filter-form">
+            <div class="news-filter-group">
+                <input type="text" name="keyword" class="news-filter-input" placeholder="Tìm tiêu đề..." />
+            </div>
+
+            <div class="news-filter-group">
+                <select name="sectionId" class="news-filter-select">
+                    <option value="">Tất cả chuyên mục</option>
+                    @if (sections != null)
+                    {
+                        foreach (var sec in sections)
+                        {
+                            <option value="@sec.Id">@sec.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="news-filter-group">
+                <select name="status" class="news-filter-select">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="draft">Nháp</option>
+                    <option value="published">Đã đăng</option>
+                    <option value="scheduled">Lên lịch</option>
+                    <option value="hidden">Ẩn</option>
+                </select>
+            </div>
+
+            <div class="news-filter-group">
+                <button type="submit" class="news-btn news-btn-dark w-full">Lọc</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="news-index-card">
+        <div class="news-table-wrap">
+            <table class="news-table">
+                <thead>
+                    <tr>
+                        <th>Ảnh</th>
+                        <th>Tiêu đề</th>
+                        <th>Chuyên mục</th>
+                        <th>Trạng thái</th>
+                        <th>Hiển thị</th>
+                        <th>Ngày đăng</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.Thumbnail))
+                                    {
+                                        <img src="~/HinhAnh/Post/@item.Thumbnail" class="news-thumb" />
+                                    }
+                                    else
+                                    {
+                                        <div class="news-thumb news-thumb-empty">No image</div>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="news-post-title">@item.Title</div>
+                                </td>
+                                <td>@item.NewsSection?.Name</td>
+                                <td>
+                                    <span class="news-status news-status-@item.Status">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td>@(item.IsVisible ? "Hiện" : "Ẩn")</td>
+                                <td>@item.PublishedAt?.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <div class="news-action-group">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="news-btn news-btn-warning">Sửa</a>
+
+                                        <form asp-action="ToggleVisible" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="news-btn news-btn-info">
+                                                @(item.IsVisible ? "Ẩn" : "Hiện")
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Bạn có chắc muốn xóa bài viết này?');">
+                                            <button type="submit" class="news-btn news-btn-danger">Xóa</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="news-empty-row">Chưa có bài viết nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

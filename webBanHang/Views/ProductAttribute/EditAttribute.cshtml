@@ -1,0 +1,62 @@
+﻿@model webBanHang.Models.Entities.ProductAttribute
+
+@{
+    ViewData["Title"] = "Sửa thuộc tính";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-attribute.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/product-attribute-edit.css" asp-append-version="true" />
+}
+
+<div class="attribute-edit-page">
+    <div class="attribute-edit-shell">
+        <div class="attribute-edit-topbar">
+            <div class="attribute-edit-topbar__left">
+                <span class="attribute-edit-badge">Quản trị thuộc tính</span>
+                <h2>Sửa thuộc tính</h2>
+                <p>Cập nhật tên thuộc tính sản phẩm với giao diện đồng bộ cùng module quản lý thuộc tính.</p>
+            </div>
+
+            <div class="attribute-edit-topbar__right">
+                <a asp-controller="ProductAttribute"
+                   asp-action="Index"
+                   class="attribute-edit-back-btn">
+                    ← Quay lại danh sách thuộc tính
+                </a>
+            </div>
+        </div>
+
+        <div class="attribute-edit-card">
+            <form asp-controller="ProductAttribute" asp-action="EditAttribute" method="post" class="attribute-edit-form">
+                <input type="hidden" asp-for="AttributeId" />
+
+                <div class="attribute-edit-section">
+                    <div class="attribute-edit-section__head">
+                        <h3>Thông tin thuộc tính</h3>
+                        <span>Edit attribute</span>
+                    </div>
+
+                    <div class="attribute-edit-field">
+                        <label asp-for="AttributeName">Tên thuộc tính</label>
+                        <input asp-for="AttributeName" class="form-control" required />
+                        <span asp-validation-for="AttributeName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="attribute-edit-actions">
+                  
+
+                    <button type="submit" class="attribute-edit-submit-btn">
+                        💾 Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

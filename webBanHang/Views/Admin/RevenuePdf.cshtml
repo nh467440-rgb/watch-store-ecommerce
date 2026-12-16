@@ -1,0 +1,182 @@
+﻿@model List<webBanHang.Models.ViewModels.RevenueViewModel>
+
+@{
+    Layout = null;
+
+    var tong = Model?.Sum(x => x.DoanhThu) ?? 0;
+    var tongDon = Model?.Sum(x => x.SoDon) ?? 0;
+    var hasData = Model != null && Model.Any();
+    var avgOrderValue = tongDon > 0 ? tong / tongDon : 0m;
+
+    string periodText = "Toàn bộ thời gian";
+    if (ViewBag.Month != null && ViewBag.Year != null)
+    {
+        periodText = $"Tháng {ViewBag.Month}/{ViewBag.Year}";
+    }
+    else if (ViewBag.Month != null)
+    {
+        periodText = $"Tháng {ViewBag.Month}";
+    }
+    else if (ViewBag.Year != null)
+    {
+        periodText = $"Năm {ViewBag.Year}";
+    }
+
+    string statusText = tong >= 1000000 ? "Kết quả doanh thu tích cực" : "Doanh thu ở mức thấp";
+    string statusClass = tong >= 1000000 ? "good" : "bad";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Báo cáo doanh thu</title>
+    <link rel="stylesheet" href="@(Context.Request.Scheme + "://" + Context.Request.Host + Url.Content("~/css/revenue-pdf.css"))" />
+</head>
+<body>
+    <div class="pdf-page">
+        <header class="report-header">
+            <div class="report-header-top">
+                <div class="brand-block">
+                    <div class="brand-mark">WBH</div>
+                    <div class="brand-info">
+                        <h1>Báo cáo doanh thu</h1>
+                        <p>Hệ thống quản trị cửa hàng Web Bán Hàng</p>
+                    </div>
+                </div>
+
+                <div class="doc-meta">
+                    <div><span>Mã báo cáo:</span> RP-@DateTime.Now.ToString("yyyyMMdd")</div>
+                    <div><span>Ngày xuất:</span> @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</div>
+                    <div><span>Người xuất:</span> Admin</div>
+                </div>
+            </div>
+
+            <div class="company-box">
+                <div class="company-item">
+                    <span class="label">Đơn vị</span>
+                    <strong>Web Bán Hàng</strong>
+                </div>
+                <div class="company-item">
+                    <span class="label">Email</span>
+                    <strong>admin@gmail.com</strong>
+                </div>
+                <div class="company-item">
+                    <span class="label">Kỳ báo cáo</span>
+                    <strong>@periodText</strong>
+                </div>
+            </div>
+
+            <div class="report-note">
+                Báo cáo này tổng hợp doanh thu và số lượng đơn hàng theo từng ngày trong kỳ được chọn.
+            </div>
+        </header>
+
+        <section class="summary-section">
+            <div class="summary-card">
+                <span class="summary-label">Tổng doanh thu</span>
+                <strong class="summary-value">@tong.ToString("N0") đ</strong>
+            </div>
+
+            <div class="summary-card">
+                <span class="summary-label">Tổng đơn hàng</span>
+                <strong class="summary-value">@tongDon</strong>
+            </div>
+
+            <div class="summary-card">
+                <span class="summary-label">Trung bình / đơn</span>
+                <strong class="summary-value">@avgOrderValue.ToString("N0") đ</strong>
+            </div>
+
+            <div class="summary-card status-card @statusClass">
+                <span class="summary-label">Đánh giá</span>
+                <strong class="summary-value">@statusText</strong>
+            </div>
+        </section>
+
+        <section class="filter-section">
+            <div class="section-title">Thông tin bộ lọc</div>
+            <div class="filter-tags">
+                @if (ViewBag.Month != null)
+                {
+                    <span class="tag">Tháng @ViewBag.Month</span>
+                }
+                @if (ViewBag.Year != null)
+                {
+                    <span class="tag">Năm @ViewBag.Year</span>
+                }
+                @if (ViewBag.Month == null && ViewBag.Year == null)
+                {
+                    <span class="tag">Không áp dụng bộ lọc</span>
+                }
+            </div>
+        </section>
+
+        <section class="table-section">
+            <div class="section-title">Chi tiết doanh thu theo ngày</div>
+
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">STT</th>
+                        <th style="width: 30%;">Ngày</th>
+                        <th style="width: 20%;">Số đơn</th>
+                        <th style="width: 40%;">Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (hasData)
+                    {
+                        var stt = 1;
+                        foreach (var item in Model.OrderBy(x => x.Ngay))
+                        {
+                            <tr>
+                                <td class="text-center">@stt</td>
+                                <td class="text-center">@item.Ngay.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">@item.SoDon</td>
+                                <td class="text-right">@item.DoanhThu.ToString("N0") đ</td>
+                            </tr>
+                            stt++;
+                        }
+
+                        <tr class="total-row">
+                            <td colspan="2" class="text-center"><strong>Tổng cộng</strong></td>
+                            <td class="text-center"><strong>@tongDon</strong></td>
+                            <td class="text-right"><strong>@tong.ToString("N0") đ</strong></td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="empty-data">Không có dữ liệu doanh thu trong kỳ đã chọn</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+
+        <section class="note-section">
+            <div class="section-title">Ghi chú</div>
+            <ul>
+                <li>Dữ liệu được tổng hợp từ các đơn hàng hợp lệ trong hệ thống tại thời điểm xuất báo cáo.</li>
+                <li>Doanh thu trong báo cáo được hiển thị theo từng ngày phát sinh đơn hàng.</li>
+                <li>Báo cáo chỉ mang tính đối soát nội bộ và phục vụ theo dõi vận hành.</li>
+            </ul>
+        </section>
+
+        <footer class="report-footer">
+            <div class="footer-left">
+                <p><strong>Người lập báo cáo</strong></p>
+                <p>(Ký và ghi rõ họ tên)</p>
+            </div>
+
+            <div class="footer-right">
+                <p>Ngày ..... tháng ..... năm ......</p>
+                <p><strong>Xác nhận quản lý</strong></p>
+                <p>(Ký, ghi rõ họ tên)</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

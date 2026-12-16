@@ -1,0 +1,125 @@
+﻿.order-action-alert {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+    .order-action-alert.success {
+        background: #ecfdf5;
+        color: #166534;
+        border-color: #bbf7d0;
+    }
+
+    .order-action-alert.error {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+.order-action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.cancel-order-form {
+    margin: 0;
+}
+
+.cancel-order-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    background: #fff1f2;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .cancel-order-btn:hover {
+        background: #ffe4e6;
+        color: #991b1b;
+    }
+
+    .cancel-order-btn.danger {
+        min-width: 180px;
+        width: auto;
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        color: #fff;
+        border-color: #b91c1c;
+    }
+
+        .cancel-order-btn.danger:hover {
+            filter: brightness(1.03);
+            color: #fff;
+        }
+
+.order-cancel-box {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 18px;
+    border: 1px solid #fecaca;
+    background: linear-gradient(180deg, #fff5f5 0%, #fff1f2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.order-cancel-box__content h3 {
+    margin: 0 0 6px;
+    color: #991b1b;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.order-cancel-box__content p {
+    margin: 0;
+    color: #7f1d1d;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.status-badge-pending,
+.status-inline-pending {
+    color: #92400e;
+}
+
+.status-badge-shipping,
+.status-inline-shipping {
+    color: #075985;
+}
+
+.status-badge-completed,
+.status-inline-completed {
+    color: #166534;
+}
+
+.status-badge-cancelled,
+.status-inline-cancelled {
+    color: #b91c1c;
+}
+
+@media (max-width: 768px) {
+    .order-cancel-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cancel-order-btn.danger {
+        width: 100%;
+    }
+}
+

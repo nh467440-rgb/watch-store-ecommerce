@@ -1,0 +1,268 @@
+﻿@model webBanHang.Models.ViewModels.ProfileViewModel
+
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    Layout = "_AccountLayout";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-primary text-white text-center py-4">
+                    <i class="fas fa-user-circle fa-2x mb-2"></i>
+                    <h3 class="mb-0">Thông tin cá nhân</h3>
+                    <small>Cập nhật để tính phí ship chính xác</small>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Profile" method="post" enctype="multipart/form-data" id="profileForm">
+                        @Html.AntiForgeryToken()
+
+                        <div class="text-center mb-4">
+                            @if (!string.IsNullOrEmpty(Model.Avatar) && Model.Avatar != "/images/default-avatar.png")
+                            {
+                                <img id="avatarPreview" src="@Model.Avatar" alt="Avatar" class="rounded-circle img-thumbnail shadow-lg" style="width: 140px; height: 140px; object-fit: cover; border: 4px solid #fff;" />
+                            }
+                            else
+                            {
+                                <img id="avatarPreview" src="/images/default-avatar.png" alt="Avatar" class="rounded-circle img-thumbnail shadow-lg" style="width: 140px; height: 140px; object-fit: cover; border: 4px solid #fff;" />
+                            }
+
+                            <div class="mt-3">
+                                <label for="avatarFile" class="btn btn-outline-primary fw-bold shadow-sm">
+                                    <i class="fas fa-camera me-2"></i>Thêm avatar
+                                </label>
+                                <input type="file" id="avatarFile" name="avatarFile" accept=".jpg,.jpeg,.png,.gif,.webp" class="d-none" />
+                                <div class="form-text mt-2">Chấp nhận: JPG, JPEG, PNG, GIF, WEBP</div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FullName" class="form-label fw-bold">👤 Họ và tên</label>
+                                <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên đầy đủ" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label fw-bold">📧 Email</label>
+                                <input asp-for="Email" class="form-control" readonly style="background: #f8f9fa;" />
+                                <div class="form-text text-muted small">Email không thể thay đổi</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PhoneNumber" class="form-label fw-bold">📱 Số điện thoại</label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="0909 123 456" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ShippingRegion" class="form-label fw-bold">📍 Vùng miền <span class="text-danger">*</span></label>
+                                <select asp-for="ShippingRegion" class="form-select" id="profileRegion" required>
+                                    <option value="">-- Chọn vùng miền --</option>
+                                    <option value="Miền Bắc">🌏 Miền Bắc</option>
+                                    <option value="Miền Trung">🏝️ Miền Trung</option>
+                                    <option value="Miền Nam">🏙️ Miền Nam</option>
+                                </select>
+                                <span asp-validation-for="ShippingRegion" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ShippingCity" class="form-label fw-bold">🏛️ Thành phố/Tỉnh <span class="text-danger">*</span></label>
+                                <select asp-for="ShippingCity" class="form-select" id="profileCitySelect" required>
+                                    @if (!string.IsNullOrWhiteSpace(Model.ShippingCity))
+                                    {
+                                        <option value="@Model.ShippingCity" selected>@Model.ShippingCity</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="">-- Chọn vùng trước --</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ShippingCity" class="text-danger small"></span>
+
+                                <div class="form-text text-muted small mt-1">
+                                    <i class="fas fa-shipping-fast me-1"></i>Chọn để tự động tính phí ship
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(Model.ShippingRegion) || !string.IsNullOrWhiteSpace(Model.ShippingCity))
+                                {
+                                    <div class="mt-2 small text-success fw-bold">
+                                        Hiện tại:
+                                        @(string.IsNullOrWhiteSpace(Model.ShippingRegion) ? "Chưa chọn vùng" : Model.ShippingRegion)
+                                        -
+                                        @(string.IsNullOrWhiteSpace(Model.ShippingCity) ? "Chưa chọn thành phố" : Model.ShippingCity)
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label fw-bold">📋 Địa chỉ chi tiết</label>
+                            <input asp-for="Address" class="form-control" placeholder="Số nhà, đường, phường/xã, quận/huyện, TP" />
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                            <div class="form-text text-info small mt-1">
+                                <i class="fas fa-info-circle me-1"></i>Thành phố ở trên sẽ quyết định phí ship
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm">
+                                <i class="fas fa-save me-2"></i>💾 Cập nhật thông tin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-footer bg-light text-center border-top-0 py-4">
+                    <div class="row text-muted small">
+                        <div class="col-12">
+                            <i class="fas fa-shipping-fast text-primary me-1"></i>
+                            <strong>Thông tin địa chỉ sẽ tự động áp dụng phí ship cho đơn hàng</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const currentProfileRegion = "@Html.Raw((Model.ShippingRegion ?? "").Replace("\"", "&quot;"))";
+    const currentProfileCity = "@Html.Raw((Model.ShippingCity ?? "").Replace("\"", "&quot;"))";
+
+    function filterProfileCities(selectedCity = null) {
+        const regionSelect = document.getElementById('profileRegion');
+        const citySelect = document.getElementById('profileCitySelect');
+        const region = (regionSelect.value || '').trim();
+
+        citySelect.innerHTML = '<option value="">🔄 Đang tải...</option>';
+        citySelect.disabled = true;
+
+        if (!region) {
+            citySelect.innerHTML = '<option value="">-- Chọn vùng trước --</option>';
+            citySelect.disabled = false;
+            return;
+        }
+
+        const apiUrl = `/AdminShipping/GetCitiesByRegion?region=${encodeURIComponent(region)}`;
+
+        fetch(apiUrl, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(cities => {
+                citySelect.innerHTML = '<option value="">-- Chọn thành phố --</option>';
+                citySelect.disabled = false;
+
+                let matched = false;
+                const cityToSelect = selectedCity || currentProfileCity;
+
+                if (Array.isArray(cities) && cities.length > 0) {
+                    cities.forEach(city => {
+                        if (!city) return;
+
+                        const option = document.createElement('option');
+                        option.value = city;
+                        option.textContent = city;
+
+                        if (cityToSelect && city === cityToSelect) {
+                            option.selected = true;
+                            matched = true;
+                        }
+
+                        citySelect.appendChild(option);
+                    });
+                }
+
+                if (cityToSelect && !matched) {
+                    const fallbackOption = document.createElement('option');
+                    fallbackOption.value = cityToSelect;
+                    fallbackOption.textContent = cityToSelect;
+                    fallbackOption.selected = true;
+                    citySelect.appendChild(fallbackOption);
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi load thành phố profile:", error);
+
+                const cityToKeep = selectedCity || currentProfileCity;
+                if (cityToKeep) {
+                    citySelect.innerHTML = '';
+                    const option = document.createElement('option');
+                    option.value = cityToKeep;
+                    option.textContent = cityToKeep;
+                    option.selected = true;
+                    citySelect.appendChild(option);
+                } else {
+                    citySelect.innerHTML = '<option value="">❌ Lỗi load dữ liệu</option>';
+                }
+
+                citySelect.disabled = false;
+            });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const regionSelect = document.getElementById('profileRegion');
+        const avatarInput = document.getElementById('avatarFile');
+        const avatarPreview = document.getElementById('avatarPreview');
+
+        if (currentProfileRegion) {
+            regionSelect.value = currentProfileRegion;
+            filterProfileCities(currentProfileCity);
+        }
+
+        regionSelect.addEventListener('change', function () {
+            filterProfileCities(null);
+        });
+
+        avatarInput.addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('Chỉ cho phép chọn file JPG, JPEG, PNG, GIF, WEBP.');
+                avatarInput.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                avatarPreview.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+}

@@ -1,0 +1,124 @@
+﻿@model webBanHang.Models.Entities.ProductDiscount
+@using webBanHang.Models.Entities
+
+@{
+    ViewData["Title"] = "Sửa giảm giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var variants = ViewBag.Variants as List<ProductVariant> ?? new List<ProductVariant>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-discount.css" asp-append-version="true" />
+}
+
+<div class="discount-edit-page">
+    <div class="discount-edit-shell">
+        <div class="discount-page-heading">
+            <span class="discount-page-heading__badge">Quản trị giảm giá</span>
+            <h2>Sửa giảm giá</h2>
+            <p>Cập nhật chương trình giảm giá cho toàn sản phẩm hoặc từng biến thể với giao diện đồng bộ, rõ ràng và chuyên nghiệp.</p>
+        </div>
+
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+        <div class="card discount-edit-card">
+            <div class="card-body">
+                <form asp-action="Edit" method="post" class="discount-edit-form">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="DiscountId" />
+                    <input type="hidden" asp-for="ProductId" />
+
+                    <div class="discount-form-section">
+                        <div class="discount-form-section__head">
+                            <h3>Thiết lập giảm giá</h3>
+                            <span>Edit discount</span>
+                        </div>
+
+                        <div class="discount-form-grid">
+                            <div class="mb-3 discount-field-full">
+                                <label class="form-label">Áp dụng cho</label>
+                                <select asp-for="VariantId" class="form-control">
+                                    <option value="">-- Áp dụng cho toàn sản phẩm --</option>
+                                    @foreach (var v in variants)
+                                    {
+                                        var variantName = string.Join(" - ", v.VariantValues.Select(x => x.Value.ValueName));
+                                        <option value="@v.VariantId">@variantName - @v.Price.ToString("N0") đ</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="DiscountType" class="form-label">Kiểu giảm giá</label>
+                                <select asp-for="DiscountType" class="form-control" id="discountType">
+                                    <option value="Percent">Giảm theo %</option>
+                                    <option value="FixedPrice">Nhập giá mới sau giảm</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="DiscountValue" class="form-label" id="discountValueLabel"></label>
+                                <input asp-for="DiscountValue" type="number" step="0.01" min="0" class="form-control" />
+                                <span asp-validation-for="DiscountValue" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="StartDate" class="form-label">Ngày bắt đầu</label>
+                                <input asp-for="StartDate"
+                                       type="datetime-local"
+                                       class="form-control"
+                                       value="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="EndDate" class="form-label">Ngày kết thúc</label>
+                                <input asp-for="EndDate"
+                                       type="datetime-local"
+                                       class="form-control"
+                                       value="@Model.EndDate.ToString("yyyy-MM-ddTHH:mm")" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3 discount-field-full">
+                                <div class="discount-switch-box">
+                                    <input asp-for="IsActive" class="form-check-input" />
+                                    <label asp-for="IsActive" class="form-check-label">Kích hoạt</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="discount-edit-actions">
+                        <a asp-action="Discounted" class="btn btn-secondary">
+                            ← Quay lại
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            💾 Cập nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const discountType = document.getElementById("discountType");
+        const discountValueLabel = document.getElementById("discountValueLabel");
+
+        function updateDiscountLabel() {
+            if (discountType.value === "Percent") {
+                discountValueLabel.textContent = "Giá trị giảm (%)";
+            } else {
+                discountValueLabel.textContent = "Giá mới sau giảm";
+            }
+        }
+
+        discountType.addEventListener("change", updateDiscountLabel);
+        updateDiscountLabel();
+    </script>
+}

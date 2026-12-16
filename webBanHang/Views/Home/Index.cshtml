@@ -1,0 +1,477 @@
+﻿@model webBanHang.Models.ViewModels.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+@if (Model.Banners != null && Model.Banners.Any())
+{
+    <section class="hero-banner">
+        <div class="hero-slider" id="heroSlider">
+            @for (int i = 0; i < Model.Banners.Count; i++)
+            {
+                var banner = Model.Banners[i];
+
+                <div class="hero-slide @(i == 0 ? "active" : "")"
+                     style="background-image:
+                            linear-gradient(90deg, rgba(8, 15, 32, 0.88) 0%, rgba(8, 15, 32, 0.68) 40%, rgba(8, 15, 32, 0.20) 72%, rgba(8, 15, 32, 0.08) 100%),
+                            url('@banner.ImageUrl');">
+
+                    <div class="hero-content">
+                        @if (!string.IsNullOrWhiteSpace(banner.Subtitle))
+                        {
+                            <span class="hero-badge">@banner.Subtitle</span>
+                        }
+
+                        <h1 class="hero-title">@banner.Title</h1>
+
+                        @if (!string.IsNullOrWhiteSpace(banner.Description))
+                        {
+                            <p class="hero-description">@banner.Description</p>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(banner.LinkUrl))
+                        {
+                            <div class="hero-actions">
+                                <a href="@banner.LinkUrl" class="hero-cta">
+                                    @(string.IsNullOrWhiteSpace(banner.ButtonText) ? "Khám phá ngay" : banner.ButtonText)
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.Banners.Count > 1)
+            {
+                <button type="button" class="hero-nav prev" onclick="moveSlide(-1)">❮</button>
+                <button type="button" class="hero-nav next" onclick="moveSlide(1)">❯</button>
+
+                <div class="hero-dots" id="heroDots">
+                    @for (int i = 0; i < Model.Banners.Count; i++)
+                    {
+                        <button type="button"
+                                class="hero-dot @(i == 0 ? "active" : "")"
+                                onclick="goToSlide(@i)"></button>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <section class="hero-banner-empty">
+        <div class="hero-empty-box">
+            <h2>Chưa có banner</h2>
+            <p>Admin hãy thêm banner để hiển thị ở trang chủ.</p>
+        </div>
+    </section>
+}
+
+@if (Model.TopCategories != null && Model.TopCategories.Any())
+{
+    <section class="top-categories-wrap">
+        <div class="top-categories-section">
+            <div class="section-header">
+                <h2 class="section-title">Danh mục bán chạy</h2>
+                <a asp-controller="Product" asp-action="Index" class="section-more">Xem thêm</a>
+            </div>
+
+            <div class="lux-category-row">
+                @foreach (var item in Model.TopCategories)
+                {
+                    <a asp-controller="Product"
+                       asp-action="Index"
+                       asp-route-categoryId="@item.CategoryId"
+                       class="lux-category-card">
+                        <span class="lux-category-name">@item.CategoryName</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="top-categories-wrap">
+        <div class="top-categories-section">
+            <div class="section-header">
+                <h2 class="section-title">Danh mục bán chạy</h2>
+            </div>
+
+            <div class="hero-empty-box dark-empty-box">
+                <p>Hiện chưa có danh mục nào để hiển thị.</p>
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.BestSellingProducts != null && Model.BestSellingProducts.Any())
+{
+    <section class="home-products-wrap">
+        <div class="home-products-section">
+            <div class="section-header light-section-header">
+                <h2 class="section-title dark-title">Sản phẩm bán chạy</h2>
+            </div>
+
+            <div class="home-product-grid">
+                @foreach (var item in Model.BestSellingProducts)
+                {
+                    var firstImage = item.Images != null && item.Images.Any()
+                    ? item.Images.First().ImageUrl
+                    : item.ImageUrl;
+
+                    <div class="home-product-item">
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId" class="home-product-card">
+                            <div class="home-product-thumb">
+                                <img src="@firstImage" alt="@item.Name" />
+                                <span class="home-product-badge">Bán chạy</span>
+                            </div>
+
+                            <div class="home-product-info">
+                                <h3 class="home-product-name">@item.Name</h3>
+                                <div class="home-product-price">@item.Price.ToString("N0") ₫</div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="home-products-wrap">
+        <div class="home-products-section">
+            <div class="section-header light-section-header">
+                <h2 class="section-title dark-title">Sản phẩm bán chạy</h2>
+            </div>
+
+            <div class="hero-empty-box">
+                <p>Hiện chưa có dữ liệu sản phẩm bán chạy.</p>
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.DiscountProducts != null && Model.DiscountProducts.Count > 0)
+{
+    <section class="home-discount-wrap">
+        <div class="home-discount-section">
+            <div class="section-header light-section-header">
+                <h2 class="section-title dark-title">Sản phẩm đang giảm giá</h2>
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   asp-route-filter="discount"
+                   class="section-more light-more">
+                    Xem thêm
+                </a>
+            </div>
+
+            <div class="home-discount-grid four-items">
+                @foreach (var item in Model.DiscountProducts)
+                {
+                    <div class="home-discount-item">
+                        <a asp-controller="Product"
+                           asp-action="Details"
+                           asp-route-id="@item.ProductId"
+                           class="home-discount-card">
+
+                            <div class="home-discount-thumb">
+                                <img src="@item.ImageUrl" alt="@item.Name" />
+                                <span class="home-discount-badge">@item.DiscountText</span>
+                            </div>
+
+                            <div class="home-discount-info">
+                                <h3 class="home-discount-name">@item.Name</h3>
+
+                                <div class="home-discount-prices">
+                                    <span class="sale-price">@item.SalePrice.ToString("N0") ₫</span>
+                                    <span class="original-price">@item.OriginalPrice.ToString("N0") ₫</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="home-discount-wrap">
+        <div class="home-discount-section">
+            <div class="section-header light-section-header">
+                <h2 class="section-title dark-title">Sản phẩm đang giảm giá</h2>
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   asp-route-filter="discount"
+                   class="section-more light-more">
+                    Xem thêm
+                </a>
+            </div>
+
+            <div class="hero-empty-box">
+                <p>Hiện chưa có sản phẩm giảm giá.</p>
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.LatestProducts != null && Model.LatestProducts.Any())
+{
+    <section class="home-latest-wrap">
+        <div class="home-latest-section">
+            <div class="section-header light-section-header">
+                <h2 class="section-title dark-title">Sản phẩm mới nhất</h2>
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   class="section-more light-more">
+                    Xem thêm
+                </a>
+            </div>
+
+            <div class="home-latest-grid">
+                @foreach (var item in Model.LatestProducts)
+                {
+                    var firstImage = item.Images != null && item.Images.Any()
+                    ? item.Images.First().ImageUrl
+                    : item.ImageUrl;
+
+                    <div class="home-latest-item">
+                        <a asp-controller="Product"
+                           asp-action="Details"
+                           asp-route-id="@item.ProductId"
+                           class="home-latest-card">
+
+                            <div class="home-latest-thumb">
+                                <img src="@firstImage" alt="@item.Name" />
+                                <span class="home-latest-badge">Mới</span>
+                            </div>
+
+                            <div class="home-latest-info">
+                                <h3 class="home-latest-name">@item.Name</h3>
+                                <div class="home-latest-price">@item.Price.ToString("N0") ₫</div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="home-latest-wrap">
+        <div class="home-latest-section">
+            <div class="section-header light-section-header">
+                <h2 class="section-title dark-title">Sản phẩm mới nhất</h2>
+            </div>
+
+            <div class="hero-empty-box">
+                <p>Hiện chưa có sản phẩm mới.</p>
+            </div>
+        </div>
+    </section>
+}
+@if (Model.LatestNews != null && Model.LatestNews.Any())
+{
+    <section class="home-news-magazine-wrap">
+        <div class="home-news-magazine-section">
+            <div class="section-header light-section-header">
+                <h2 class="section-title dark-title">Tin tức mới nhất</h2>
+                <a asp-controller="News" asp-action="Index" class="section-more light-more">
+                    Xem thêm
+                </a>
+            </div>
+
+            <div class="news-magazine-layout">
+                @{
+                    var featured = Model.LatestNews.FirstOrDefault();
+                    var leftSmall = Model.LatestNews.Skip(1).Take(4).ToList();
+                    var centerSmall = Model.LatestNews.Skip(5).Take(2).ToList();
+                    var rightList = Model.LatestNews.Skip(7).Take(8).ToList();
+                }
+
+                <div class="news-col news-col-left">
+                    @foreach (var item in leftSmall)
+                    {
+                        var thumb = !string.IsNullOrWhiteSpace(item.Thumbnail)
+                        ? (item.Thumbnail.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                        ? item.Thumbnail
+                        : (item.Thumbnail.StartsWith("/") || item.Thumbnail.StartsWith("~/")
+                        ? Url.Content(item.Thumbnail)
+                        : Url.Content("~/HinhAnh/Post/" + item.Thumbnail)))
+                        : Url.Content("~/HinhAnh/Post/tt.jpg");
+
+                        <article class="news-tile news-tile-sm">
+                            <a asp-controller="News"
+                               asp-action="Details"
+                               asp-route-slug="@item.Slug"
+                               class="news-tile-link">
+                                <img src="@thumb" alt="@item.Title" />
+                                <div class="news-tile-overlay">
+                                    <span class="news-chip">@(string.IsNullOrWhiteSpace(item.NewsSectionName) ? "Tin tức" : item.NewsSectionName)</span>
+                                    <h3>@item.Title</h3>
+                                </div>
+                            </a>
+                        </article>
+                    }
+                </div>
+
+                <div class="news-col news-col-center">
+                    @if (featured != null)
+                    {
+                        var featuredThumb = !string.IsNullOrWhiteSpace(featured.Thumbnail)
+                        ? (featured.Thumbnail.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                        ? featured.Thumbnail
+                        : (featured.Thumbnail.StartsWith("/") || featured.Thumbnail.StartsWith("~/")
+                        ? Url.Content(featured.Thumbnail)
+                        : Url.Content("~/HinhAnh/Post/" + featured.Thumbnail)))
+                        : Url.Content("~/HinhAnh/Post/tt.jpg");
+
+                        <article class="news-tile news-tile-featured">
+                            <a asp-controller="News"
+                               asp-action="Details"
+                               asp-route-slug="@featured.Slug"
+                               class="news-tile-link">
+                                <img src="@featuredThumb" alt="@featured.Title" />
+                                <div class="news-tile-overlay featured-overlay">
+                                    <span class="news-chip">@(string.IsNullOrWhiteSpace(featured.NewsSectionName) ? "Tin tức" : featured.NewsSectionName)</span>
+                                    <h3>@featured.Title</h3>
+                                </div>
+                            </a>
+                        </article>
+                    }
+
+                    <div class="news-center-bottom">
+                        @foreach (var item in centerSmall)
+                        {
+                            var thumb = !string.IsNullOrWhiteSpace(item.Thumbnail)
+                            ? (item.Thumbnail.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                            ? item.Thumbnail
+                            : (item.Thumbnail.StartsWith("/") || item.Thumbnail.StartsWith("~/")
+                            ? Url.Content(item.Thumbnail)
+                            : Url.Content("~/HinhAnh/Post/" + item.Thumbnail)))
+                            : Url.Content("~/HinhAnh/Post/tt.jpg");
+
+                            <article class="news-tile news-tile-sm">
+                                <a asp-controller="News"
+                                   asp-action="Details"
+                                   asp-route-slug="@item.Slug"
+                                   class="news-tile-link">
+                                    <img src="@thumb" alt="@item.Title" />
+                                    <div class="news-tile-overlay">
+                                        <span class="news-chip">@(string.IsNullOrWhiteSpace(item.NewsSectionName) ? "Tin tức" : item.NewsSectionName)</span>
+                                        <h3>@item.Title</h3>
+                                    </div>
+                                </a>
+                            </article>
+                        }
+                    </div>
+                </div>
+
+                <div class="news-col news-col-right">
+                    @foreach (var item in rightList)
+                    {
+                        var thumb = !string.IsNullOrWhiteSpace(item.Thumbnail)
+                        ? (item.Thumbnail.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                        ? item.Thumbnail
+                        : (item.Thumbnail.StartsWith("/") || item.Thumbnail.StartsWith("~/")
+                        ? Url.Content(item.Thumbnail)
+                        : Url.Content("~/HinhAnh/Post/" + item.Thumbnail)))
+                        : Url.Content("~/HinhAnh/Post/tt.jpg");
+
+                        <article class="news-side-item">
+                            <a asp-controller="News"
+                               asp-action="Details"
+                               asp-route-slug="@item.Slug"
+                               class="news-side-link">
+                                <div class="news-side-thumb">
+                                    <img src="@thumb" alt="@item.Title" />
+                                </div>
+                                <div class="news-side-info">
+                                    <span class="news-side-category">
+                                        @(string.IsNullOrWhiteSpace(item.NewsSectionName) ? "Tin tức" : item.NewsSectionName)
+                                    </span>
+                                    <h3>@item.Title</h3>
+                                </div>
+                            </a>
+                        </article>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+@section Scripts {
+    <script>
+        let currentSlide = 0;
+        let slides = [];
+        let dots = [];
+        let autoSlideInterval = null;
+
+        function showSlide(index) {
+            if (!slides.length) return;
+
+            if (index >= slides.length) currentSlide = 0;
+            else if (index < 0) currentSlide = slides.length - 1;
+            else currentSlide = index;
+
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === currentSlide);
+            });
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        function moveSlide(step) {
+            showSlide(currentSlide + step);
+            restartAutoSlide();
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+            restartAutoSlide();
+        }
+
+        function startAutoSlide() {
+            if (slides.length <= 1) return;
+
+            autoSlideInterval = setInterval(() => {
+                showSlide(currentSlide + 1);
+            }, 5000);
+        }
+
+        function stopAutoSlide() {
+            if (autoSlideInterval) {
+                clearInterval(autoSlideInterval);
+                autoSlideInterval = null;
+            }
+        }
+
+        function restartAutoSlide() {
+            stopAutoSlide();
+            startAutoSlide();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            slides = Array.from(document.querySelectorAll('#heroSlider .hero-slide'));
+            dots = Array.from(document.querySelectorAll('#heroDots .hero-dot'));
+
+            showSlide(0);
+            startAutoSlide();
+
+            const heroSlider = document.getElementById('heroSlider');
+            if (heroSlider) {
+                heroSlider.addEventListener('mouseenter', stopAutoSlide);
+                heroSlider.addEventListener('mouseleave', startAutoSlide);
+            }
+        });
+    </script>
+}

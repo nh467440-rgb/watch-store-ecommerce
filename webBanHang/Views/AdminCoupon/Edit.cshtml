@@ -1,0 +1,79 @@
+﻿@model webBanHang.Models.Entities.Coupon
+
+<link rel="stylesheet" href="~/css/coupon.css?v=1" />
+
+<h2 class="text-center">✏️ Sửa mã giảm giá</h2>
+
+<form method="post" asp-controller="AdminCoupon" asp-action="Edit">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    <div class="form-group">
+        <label>Mã</label>
+        <input name="Code" value="@Model.Code" />
+    </div>
+
+    <div class="form-group">
+        <label>Mô tả</label>
+        <textarea name="Description" rows="3">@Model.Description</textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Loại giảm giá</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="DiscountType" value="percent"
+                @(Model.DiscountType == "percent" ? "checked" : null) />
+                Giảm %
+            </label>
+
+            <label>
+                <input type="radio" name="DiscountType" value="amount"
+                @(Model.DiscountType == "amount" ? "checked" : null) />
+                Giảm tiền
+            </label>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Giảm (%)</label>
+        <input name="DiscountPercent" value="@Model.DiscountPercent" />
+    </div>
+
+    <div class="form-group">
+        <label>Giảm tiền</label>
+        <input name="DiscountAmount" value="@Model.DiscountAmount" />
+    </div>
+
+    <div class="form-group">
+        <label>Đơn tối thiểu</label>
+        <input name="MinOrderValue" value="@Model.MinOrderValue" />
+    </div>
+
+    <div class="form-group">
+        <label>Số lượng</label>
+        <input name="Quantity" value="@Model.Quantity" />
+    </div>
+
+    <div class="form-group">
+        <label>Ngày bắt đầu</label>
+        <input type="date"
+               name="StartDate"
+               value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+    </div>
+
+    <div class="form-group">
+        <label>Hạn sử dụng</label>
+        <input type="date"
+               name="ExpiryDate"
+               value="@Model.ExpiryDate?.ToString("yyyy-MM-dd")" />
+    </div>
+
+    <div class="form-group">
+        <label>Trạng thái</label>
+        <input type="checkbox" name="IsActive" value="true" @(Model.IsActive ? "checked" : null) />
+    </div>
+
+    <button type="submit" class="btn-submit">💾 Cập nhật</button>
+</form>

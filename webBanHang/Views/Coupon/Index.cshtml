@@ -1,0 +1,255 @@
+﻿@model List<webBanHang.Models.ViewModels.CouponViewModel>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/coupon-user.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Ưu đãi";
+
+    var isLoggedIn = User.Identity != null && User.Identity.IsAuthenticated;
+
+    var collectedCoupons = isLoggedIn
+        ? Model.Where(x => x.IsCollected && x.IsActive && !x.IsUsed).ToList()
+        : new List<webBanHang.Models.ViewModels.CouponViewModel>();
+
+    var availableCoupons = Model
+        .Where(x => x.IsActive)
+        .ToList();
+}
+
+<div class="coupon-page">
+    <section class="coupon-hero-box">
+        <div class="coupon-hero-content">
+            <span class="coupon-hero-badge">Ưu đãi & mã giảm giá mới</span>
+            <h1 class="coupon-hero-title">Ưu đãi dành cho bạn</h1>
+            <p class="coupon-hero-desc">
+                Khám phá các mã giảm giá đang hoạt động, ưu đãi theo đơn hàng và chương trình hấp dẫn
+                giúp bạn mua sắm tiết kiệm hơn mỗi ngày.
+            </p>
+
+            <div class="coupon-hero-stats">
+                <div class="coupon-stat-card">
+                    <strong>@availableCoupons.Count</strong>
+                    <span>Mã đang hoạt động</span>
+                </div>
+                <div class="coupon-stat-card">
+                    <strong>@collectedCoupons.Count</strong>
+                    <span>Mã đã sưu tầm</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="coupon-content">
+        <div class="coupon-page-header">
+            <div>
+                <h2 class="title">Mã giảm giá hiện có</h2>
+                <p class="page-subtitle">
+                    Chọn và lưu lại những ưu đãi phù hợp để áp dụng cho đơn hàng của bạn.
+                </p>
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+        @if (TempData["Info"] != null)
+        {
+            <div class="alert alert-info">@TempData["Info"]</div>
+        }
+
+        @if (!isLoggedIn)
+        {
+            <div class="notice-card notice-info">
+                <div class="notice-icon">i</div>
+                <div>
+                    <strong>Bạn chưa đăng nhập.</strong>
+                    <p>Bạn vẫn có thể xem toàn bộ ưu đãi. Đăng nhập để sưu tầm và sử dụng mã giảm giá.</p>
+                </div>
+            </div>
+        }
+
+        @if (isLoggedIn && collectedCoupons.Any())
+        {
+            <section class="coupon-section">
+                <div class="section-heading">
+                    <div>
+                        <h3 class="sub-title">Mã bạn đã sưu tầm</h3>
+                        <p>Những mã còn hiệu lực mà bạn có thể sử dụng ngay.</p>
+                    </div>
+                </div>
+
+                <div class="coupon-grid">
+                    @foreach (var item in collectedCoupons)
+                    {
+                        <div class="coupon-card collected">
+                            <div class="coupon-card-top">
+                                <span class="coupon-tag collected-tag">Đã sưu tầm</span>
+                                <div class="coupon-code">@item.Code</div>
+                            </div>
+
+                            <div class="coupon-desc">
+                                @(string.IsNullOrWhiteSpace(item.Description) ? "Không có mô tả" : item.Description)
+                            </div>
+
+                            <div class="coupon-info-list">
+                                @if (item.DiscountType == "percent" && item.DiscountPercent.HasValue)
+                                {
+                                    <div class="coupon-info-item">
+                                        <span>Giảm giá</span>
+                                        <strong>@item.DiscountPercent%</strong>
+                                    </div>
+                                }
+                                else if (item.DiscountType == "amount" && item.DiscountAmount.HasValue)
+                                {
+                                    <div class="coupon-info-item">
+                                        <span>Giảm giá</span>
+                                        <strong>@item.DiscountAmount.Value.ToString("N0") ₫</strong>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="coupon-info-item">
+                                        <span>Giảm giá</span>
+                                        <strong>Đặc biệt</strong>
+                                    </div>
+                                }
+
+                                <div class="coupon-info-item">
+                                    <span>Đơn tối thiểu</span>
+                                    <strong>@item.MinOrderValue.ToString("N0") ₫</strong>
+                                </div>
+
+                                @if (item.ExpiryDate.HasValue)
+                                {
+                                    if (item.RemainingDays >= 0)
+                                    {
+                                        <div class="coupon-info-item">
+                                            <span>Hạn sử dụng</span>
+                                            <strong>Còn @item.RemainingDays ngày</strong>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="coupon-info-item expired">
+                                            <span>Trạng thái</span>
+                                            <strong>Đã hết hạn</strong>
+                                        </div>
+                                    }
+                                }
+                            </div>
+
+                            <button type="button" class="coupon-btn coupon-btn-collected" disabled>
+                                Đã sưu tầm
+                            </button>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <section class="coupon-section">
+            <div class="section-heading">
+                <div>
+                    <h3 class="sub-title">Tất cả ưu đãi hiện có</h3>
+                    <p>Danh sách mã giảm giá đang hoạt động dành cho khách hàng.</p>
+                </div>
+            </div>
+
+            <div class="coupon-grid">
+                @foreach (var item in availableCoupons)
+                {
+                    <div class="coupon-card">
+                        <div class="coupon-card-top">
+                            <span class="coupon-tag">Ưu đãi</span>
+                            <div class="coupon-code">@item.Code</div>
+                        </div>
+
+                        <div class="coupon-desc">
+                            @(string.IsNullOrWhiteSpace(item.Description) ? "Không có mô tả" : item.Description)
+                        </div>
+
+                        <div class="coupon-info-list">
+                            @if (item.DiscountType == "percent" && item.DiscountPercent.HasValue)
+                            {
+                                <div class="coupon-info-item">
+                                    <span>Giảm giá</span>
+                                    <strong>@item.DiscountPercent%</strong>
+                                </div>
+                            }
+                            else if (item.DiscountType == "amount" && item.DiscountAmount.HasValue)
+                            {
+                                <div class="coupon-info-item">
+                                    <span>Giảm giá</span>
+                                    <strong>@item.DiscountAmount.Value.ToString("N0") ₫</strong>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="coupon-info-item">
+                                    <span>Giảm giá</span>
+                                    <strong>Đặc biệt</strong>
+                                </div>
+                            }
+
+                            <div class="coupon-info-item">
+                                <span>Đơn tối thiểu</span>
+                                <strong>@item.MinOrderValue.ToString("N0") ₫</strong>
+                            </div>
+
+                            @if (item.ExpiryDate.HasValue)
+                            {
+                                if (item.RemainingDays >= 0)
+                                {
+                                    <div class="coupon-info-item">
+                                        <span>Hạn sử dụng</span>
+                                        <strong>Còn @item.RemainingDays ngày</strong>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="coupon-info-item expired">
+                                        <span>Trạng thái</span>
+                                        <strong>Đã hết hạn</strong>
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        @if (!isLoggedIn)
+                        {
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               asp-route-returnUrl="@Url.Action("Index", "Coupon")"
+                               class="coupon-btn coupon-btn-login">
+                                Đăng nhập để sưu tầm
+                            </a>
+                        }
+                        else if (item.IsCollected)
+                        {
+                            <button type="button" class="coupon-btn coupon-btn-collected" disabled>
+                                Đã sưu tầm
+                            </button>
+                        }
+                        else
+                        {
+                            <form asp-action="Collect" method="post" class="coupon-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="couponId" value="@item.Id" />
+                                <button type="submit" class="coupon-btn">
+                                    Sưu tầm ngay
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

@@ -1,0 +1,220 @@
+﻿@model webBanHang.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+    Layout = "_AuthLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+<div class="register-page">
+    <div class="register-box shadow-lg">
+        <div class="register-header text-center mb-4">
+            <h2 class="mb-1">👤 Đăng ký tài khoản</h2>
+            <p class="text-muted small">Nhập thông tin để tạo tài khoản mới</p>
+        </div>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="alert alert-danger small py-2 mb-3"></div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="FullName" class="form-control" id="fullName" placeholder="Họ tên" required />
+                <label for="fullName">👤 Họ và tên <span class="text-danger">*</span></label>
+                <span asp-validation-for="FullName" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Email" type="email" class="form-control" id="email" placeholder="email@example.com" required />
+                <label for="email">📧 Email <span class="text-danger">*</span></label>
+                <span asp-validation-for="Email" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="UserName" class="form-control" id="username" placeholder="Tên đăng nhập" required />
+                <label for="username">🆔 Tên đăng nhập <span class="text-danger">*</span></label>
+                <span asp-validation-for="UserName" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <select asp-for="ShippingRegion" class="form-select" id="region" required>
+                            <option value="">-- Chọn vùng miền --</option>
+                            <option value="Miền Bắc">🌏 Miền Bắc</option>
+                            <option value="Miền Trung">🏝️ Miền Trung</option>
+                            <option value="Miền Nam">🏙️ Miền Nam</option>
+                        </select>
+                        <label for="region">📍 Vùng miền <span class="text-danger">*</span></label>
+                        <span asp-validation-for="ShippingRegion" class="text-danger small d-block"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <select asp-for="ShippingCity" class="form-select" id="regCitySelect" required>
+                            @if (!string.IsNullOrWhiteSpace(Model?.ShippingCity))
+                            {
+                                <option value="@Model.ShippingCity" selected>@Model.ShippingCity</option>
+                            }
+                            else
+                            {
+                                <option value="">-- Chọn vùng trước --</option>
+                            }
+                        </select>
+                        <label for="regCitySelect">🏛️ Thành phố <span class="text-danger">*</span></label>
+                        <span asp-validation-for="ShippingCity" class="text-danger small d-block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="PhoneNumber" class="form-control" id="phone" placeholder="0901234567" />
+                <label for="phone">📱 Số điện thoại</label>
+                <span asp-validation-for="PhoneNumber" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="form-floating mb-4">
+                <input asp-for="Address" class="form-control" id="address" placeholder="123 Đường ABC, Quận 1" />
+                <label for="address">📋 Địa chỉ chi tiết</label>
+                <span asp-validation-for="Address" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Password" type="password" class="form-control" id="password" placeholder="Mật khẩu" required />
+                <label for="password">🔒 Mật khẩu <span class="text-danger">*</span></label>
+                <span asp-validation-for="Password" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="form-floating mb-4">
+                <input asp-for="ConfirmPassword" type="password" class="form-control" id="confirmPassword" placeholder="Nhập lại mật khẩu" required />
+                <label for="confirmPassword">🔄 Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                <span asp-validation-for="ConfirmPassword" class="text-danger small d-block"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3 shadow-sm fw-bold" id="submitBtn">
+                🚀 Tạo tài khoản miễn phí
+            </button>
+        </form>
+
+        <div class="divider-my-4 text-center">
+            <span class="divider-text bg-white px-3">HOẶC</span>
+        </div>
+
+        <form asp-controller="Account" asp-action="ExternalLogin" method="post" class="mb-3">
+            @Html.AntiForgeryToken()
+            <button type="submit" name="provider" value="Google" class="btn btn-danger btn-lg w-100 shadow-sm fw-bold">
+                <img src="~/HinhAnh/gg.png" width="20" class="me-2" alt="Google" loading="lazy" />
+                Đăng ký nhanh với Google
+            </button>
+        </form>
+
+        <div class="text-center pt-2">
+            <small class="text-muted">👤 Đã có tài khoản? </small>
+            <a asp-action="Login" class="text-primary fw-semibold text-decoration-none">Đăng nhập ngay</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const currentRegisterRegion = "@Html.Raw((Model?.ShippingRegion ?? "").Replace("\"", "&quot;"))";
+    const currentRegisterCity = "@Html.Raw((Model?.ShippingCity ?? "").Replace("\"", "&quot;"))";
+    const getCitiesUrl = "@Url.Action("GetCitiesByRegion", "AdminShipping")";
+
+    async function filterCities(selectedCity = null) {
+        const regionSelect = document.getElementById('region');
+        const citySelect = document.getElementById('regCitySelect');
+        const region = (regionSelect.value || '').trim();
+
+        citySelect.innerHTML = '<option value="">🔄 Đang tải...</option>';
+        citySelect.disabled = true;
+
+        if (!region) {
+            citySelect.innerHTML = '<option value="">-- Chọn vùng trước --</option>';
+            citySelect.disabled = false;
+            return;
+        }
+
+        try {
+            const response = await fetch(`${getCitiesUrl}?region=${encodeURIComponent(region)}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const cities = await response.json();
+
+            citySelect.innerHTML = '<option value="">-- Chọn thành phố --</option>';
+            citySelect.disabled = false;
+
+            let matched = false;
+            const cityToSelect = selectedCity || currentRegisterCity;
+
+            if (Array.isArray(cities) && cities.length > 0) {
+                cities.forEach(city => {
+                    if (!city) return;
+
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+
+                    if (cityToSelect && city.trim() === cityToSelect.trim()) {
+                        option.selected = true;
+                        matched = true;
+                    }
+
+                    citySelect.appendChild(option);
+                });
+            }
+
+            if (cityToSelect && !matched) {
+                const fallbackOption = document.createElement('option');
+                fallbackOption.value = cityToSelect;
+                fallbackOption.textContent = cityToSelect;
+                fallbackOption.selected = true;
+                citySelect.appendChild(fallbackOption);
+            }
+        } catch (error) {
+            console.error('❌ API Error:', error);
+
+            const cityToKeep = selectedCity || currentRegisterCity;
+
+            if (cityToKeep) {
+                citySelect.innerHTML = '';
+                const option = document.createElement('option');
+                option.value = cityToKeep;
+                option.textContent = cityToKeep;
+                option.selected = true;
+                citySelect.appendChild(option);
+            } else {
+                citySelect.innerHTML = '<option value="">❌ Không tải được thành phố</option>';
+            }
+
+            citySelect.disabled = false;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const regionSelect = document.getElementById('region');
+
+        if (currentRegisterRegion) {
+            regionSelect.value = currentRegisterRegion;
+            filterCities(currentRegisterCity);
+        }
+
+        regionSelect.addEventListener('change', function () {
+            filterCities(null);
+        });
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

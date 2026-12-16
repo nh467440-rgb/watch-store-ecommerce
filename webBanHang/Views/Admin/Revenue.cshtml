@@ -1,0 +1,416 @@
+﻿@model List<webBanHang.Models.ViewModels.RevenueViewModel>
+
+@{
+    ViewData["Title"] = "Dashboard doanh thu";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-revenue.css" />
+}
+
+<div class="revenue-page">
+
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">📊 Dashboard doanh thu</h2>
+            <p class="page-subtitle">Theo dõi doanh thu, tăng trưởng, sản phẩm bán chạy và cơ cấu danh mục</p>
+        </div>
+    </div>
+
+    <section class="hero-stats">
+        <div class="hero-card hero-dark">
+            <div class="hero-icon">💰</div>
+            <div class="hero-content">
+                <span>Tổng doanh thu</span>
+                <h3 id="totalRevenue">0 đ</h3>
+                <p>Tổng doanh thu toàn hệ thống</p>
+            </div>
+        </div>
+
+        <div class="hero-card hero-green">
+            <div class="hero-icon">📅</div>
+            <div class="hero-content">
+                <span>Tháng này</span>
+                <h3 id="thisMonth">0 đ</h3>
+                <p>Doanh thu trong tháng hiện tại</p>
+            </div>
+        </div>
+
+        <div class="hero-card hero-orange">
+            <div class="hero-icon">🕘</div>
+            <div class="hero-content">
+                <span>Tháng trước</span>
+                <h3 id="lastMonth">0 đ</h3>
+                <p>So sánh với tháng liền trước</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="filter-panel">
+        <div class="panel-header">
+            <h3>🎯 Bộ lọc doanh thu</h3>
+            <span class="panel-badge">Realtime</span>
+        </div>
+
+        <form id="filterForm" class="filter-form">
+            <select id="month">
+                <option value="">-- Chọn tháng --</option>
+                @for (int i = 1; i <= 12; i++)
+                {
+                    <option value="@i">Tháng @i</option>
+                }
+            </select>
+
+            <select id="year">
+                <option value="">-- Chọn năm --</option>
+                @for (int i = 2024; i <= DateTime.Now.Year; i++)
+                {
+                    <option value="@i">@i</option>
+                }
+            </select>
+
+            <button type="button" class="btn-filter" onclick="loadData()">
+                Lọc dữ liệu
+            </button>
+        </form>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <section class="content-grid">
+        <div class="main-chart-card">
+            <div class="section-head">
+                <div>
+                    <h3>📈 Biểu đồ doanh thu theo ngày</h3>
+                    <p>Biến động doanh thu theo thời gian</p>
+                </div>
+            </div>
+
+            <div class="chart-wrapper">
+                <canvas id="chart"></canvas>
+            </div>
+        </div>
+
+        <div class="side-summary-card">
+            <div class="section-head">
+                <div>
+                    <h3>⚡ Tóm tắt nhanh</h3>
+                    <p>Chỉ số quan trọng của tháng hiện tại</p>
+                </div>
+            </div>
+
+            <div class="mini-stats">
+                <div class="mini-stat">
+                    <span>Doanh thu tháng</span>
+                    <strong id="revMonth">0 đ</strong>
+                    <small id="growth">0%</small>
+                </div>
+
+                <div class="mini-stat">
+                    <span>User mới</span>
+                    <strong id="newUsers">0</strong>
+                    <small>Người dùng mới trong kỳ</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="secondary-grid">
+        <div class="top-products-card">
+            <div class="section-head">
+                <div>
+                    <h3>🏆 Top sản phẩm bán chạy</h3>
+                    <p>Các sản phẩm có số lượng bán cao nhất</p>
+                </div>
+            </div>
+
+            <ul id="topProducts" class="top-products-list"></ul>
+        </div>
+
+        <div class="pie-card">
+            <div class="section-head">
+                <div>
+                    <h3>🥧 Doanh thu theo danh mục</h3>
+                    <p>Tỷ trọng doanh thu từng nhóm sản phẩm</p>
+                </div>
+            </div>
+
+            <div class="filter-form filter-form-pie">
+                <select id="pieMonth">
+                    <option value="">-- Tháng biểu đồ tròn --</option>
+                    @for (int i = 1; i <= 12; i++)
+                    {
+                        <option value="@i">Tháng @i</option>
+                    }
+                </select>
+
+                <select id="pieYear">
+                    <option value="">-- Năm biểu đồ tròn --</option>
+                    @for (int i = 2024; i <= DateTime.Now.Year; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+
+                <button type="button" class="btn-filter" onclick="loadCategoryPieChart()">
+                    Lọc biểu đồ tròn
+                </button>
+            </div>
+
+            <div class="pie-layout">
+                <div class="pie-chart-box">
+                    <canvas id="categoryPieChart"></canvas>
+                </div>
+
+                <div class="pie-legend-box">
+                    <h4>Chi tiết danh mục</h4>
+                    <ul id="categoryPieLegend"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="export-box">
+        <button class="btn-pdf" onclick="exportPdf()">
+            📄 Xuất báo cáo PDF
+        </button>
+    </div>
+
+</div>
+
+<script>
+    let chart;
+    let categoryPieChart;
+
+    function formatMoney(num) {
+        return Number(num || 0).toLocaleString('vi-VN') + " đ";
+    }
+
+    function getBarColors(length) {
+        const colors = [
+            'rgba(15, 23, 42, 0.88)',
+            'rgba(30, 41, 59, 0.82)',
+            'rgba(51, 65, 85, 0.78)',
+            'rgba(71, 85, 105, 0.72)',
+            'rgba(100, 116, 139, 0.68)',
+            'rgba(148, 163, 184, 0.78)'
+        ];
+
+        return Array.from({ length }, (_, i) => colors[i % colors.length]);
+    }
+
+    function getPieColors(length) {
+        const colors = [
+            '#0f172a',
+            '#1e293b',
+            '#334155',
+            '#475569',
+            '#64748b',
+            '#94a3b8',
+            '#cbd5e1',
+            '#e2e8f0'
+        ];
+
+        return Array.from({ length }, (_, i) => colors[i % colors.length]);
+    }
+
+    function loadData() {
+        let month = document.getElementById("month").value;
+        let year = document.getElementById("year").value;
+
+        fetch(`/Admin/GetRevenueDashboard?month=${month}&year=${year}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("totalRevenue").innerText = formatMoney(data.totalRevenue);
+                document.getElementById("thisMonth").innerText = formatMoney(data.thisMonth);
+                document.getElementById("lastMonth").innerText = formatMoney(data.lastMonth);
+
+                let labels = data.revenueByDay.map(x => x.ngay);
+                let values = data.revenueByDay.map(x => x.doanhThu);
+
+                if (chart) {
+                    chart.destroy();
+                }
+
+                let ctx = document.getElementById("chart").getContext("2d");
+
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu',
+                            data: values,
+                            backgroundColor: getBarColors(values.length),
+                            borderRadius: 10,
+                            borderSkipped: false,
+                            maxBarThickness: 40
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    boxWidth: 14,
+                                    color: '#334155',
+                                    font: {
+                                        size: 13,
+                                        weight: '600'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return ' ' + formatMoney(context.raw);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#475569'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.18)'
+                                },
+                                ticks: {
+                                    color: '#475569',
+                                    callback: function (value) {
+                                        return Number(value).toLocaleString('vi-VN') + ' đ';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+    }
+
+    function loadDashboardPro() {
+        fetch('/Admin/GetDashboardPro')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("revMonth").innerText = formatMoney(data.thisMonth);
+
+                let growthText = Number(data.growth || 0).toFixed(1) + "%";
+                let growthEl = document.getElementById("growth");
+
+                if (data.growth >= 0) {
+                    growthEl.className = "growth up";
+                    growthEl.innerText = "▲ " + growthText;
+                } else {
+                    growthEl.className = "growth down";
+                    growthEl.innerText = "▼ " + growthText;
+                }
+
+                document.getElementById("newUsers").innerText = data.newUsers ?? 0;
+
+                let list = document.getElementById("topProducts");
+                list.innerHTML = "";
+
+                data.topProducts.forEach((p, index) => {
+                    let li = document.createElement("li");
+                    li.innerHTML = `
+                            <div class="product-rank">#${index + 1}</div>
+                            <div class="product-info">
+                                <strong>${p.name}</strong>
+                                <span>Đã bán: ${p.quantity}</span>
+                            </div>
+                        `;
+                    list.appendChild(li);
+                });
+            });
+    }
+
+    function loadCategoryPieChart() {
+        let month = document.getElementById("pieMonth").value;
+        let year = document.getElementById("pieYear").value;
+
+        fetch(`/Admin/GetCategoryPieChart?month=${month}&year=${year}`)
+            .then(res => res.json())
+            .then(data => {
+                let labels = data.map(x => x.categoryName);
+                let values = data.map(x => x.totalRevenue);
+                let colors = getPieColors(values.length);
+
+                if (categoryPieChart) {
+                    categoryPieChart.destroy();
+                }
+
+                let ctx = document.getElementById("categoryPieChart").getContext("2d");
+
+                categoryPieChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu theo danh mục',
+                            data: values,
+                            backgroundColor: colors,
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '58%',
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        const item = data[context.dataIndex];
+                                        return `${item.categoryName}: ${Number(item.totalRevenue).toLocaleString('vi-VN')} đ (${item.percent}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                let legend = document.getElementById("categoryPieLegend");
+                legend.innerHTML = "";
+
+                data.forEach((item, index) => {
+                    let li = document.createElement("li");
+                    li.innerHTML = `
+                            <span class="legend-dot" style="background:${colors[index]}"></span>
+                            <div class="legend-content">
+                                <strong>${item.categoryName}</strong>
+                                <span>${Number(item.totalRevenue).toLocaleString('vi-VN')} đ (${item.percent}%)</span>
+                            </div>
+                        `;
+                    legend.appendChild(li);
+                });
+            });
+    }
+
+    function exportPdf() {
+        let month = document.getElementById("month").value;
+        let year = document.getElementById("year").value;
+
+        window.location.href = `/Admin/ExportPdf?month=${month}&year=${year}`;
+    }
+
+    loadData();
+    loadDashboardPro();
+    loadCategoryPieChart();
+
+    setInterval(loadData, 5000);
+    setInterval(loadDashboardPro, 5000);
+</script>

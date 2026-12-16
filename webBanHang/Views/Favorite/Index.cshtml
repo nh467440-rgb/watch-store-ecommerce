@@ -1,0 +1,104 @@
+﻿@model List<webBanHang.Models.Entities.FavoriteProduct>
+@using webBanHang.Helpers
+
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích";
+}
+
+<div class="favorite-page">
+    <h2 class="page-title">💗 Sản phẩm yêu thích</h2>
+
+    @if (TempData["FavoriteSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["FavoriteSuccess"]</div>
+    }
+
+    @if (TempData["FavoriteError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["FavoriteError"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="favorite-empty">
+            <p>Bạn chưa có sản phẩm yêu thích nào.</p>
+            <a asp-controller="Product" asp-action="Index" class="btn-detail">
+                Xem sản phẩm
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var item in Model)
+            {
+                var product = item.Product;
+                var now = DateTime.Now;
+
+                var activeDiscount = product.Discounts?
+                .Where(d => d.IsActive
+                && d.VariantId == null
+                && d.StartDate <= now
+                && d.EndDate >= now)
+                .OrderByDescending(d => d.DiscountId)
+                .FirstOrDefault();
+
+                var finalPrice = PriceHelper.GetFinalPrice(product.Price, activeDiscount);
+                var percent = PriceHelper.GetDiscountPercent(product.Price, finalPrice);
+
+                <div class="product-card">
+                    <div class="product-image-wrapper">
+                        <img src="@(product.Images?.FirstOrDefault()?.ImageUrl ?? product.ImageUrl ?? "/HinhAnh/no-image.png")"
+                             alt="@product.Name"
+                             class="product-img" />
+
+                        @if (finalPrice < product.Price)
+                        {
+                            <span class="discount-badge">-@percent%</span>
+                        }
+                    </div>
+
+                    <h4>@product.Name</h4>
+
+                    <div class="price">
+                        @if (finalPrice < product.Price)
+                        {
+                            <div class="new-price">@finalPrice.ToString("N0") đ</div>
+                            <div class="old-price" style="text-decoration:line-through; color:#999;">
+                                @product.Price.ToString("N0") đ
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="new-price">@product.Price.ToString("N0") đ</div>
+                        }
+                    </div>
+
+                    <div class="category">
+                        @(product.Category?.CategoryName ?? "Sản phẩm yêu thích")
+                    </div>
+
+                    <div class="product-actions">
+                        <a asp-controller="Product"
+                           asp-action="Details"
+                           asp-route-id="@product.ProductId"
+                           class="btn-detail">
+                            Chi tiết
+                        </a>
+
+                        <form asp-controller="Favorite"
+                              asp-action="Remove"
+                              method="post"
+                              style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@product.ProductId" />
+                            <button type="submit" class="btn-delete" title="Xóa khỏi yêu thích">
+                                💔
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

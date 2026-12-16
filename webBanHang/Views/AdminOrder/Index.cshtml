@@ -1,0 +1,350 @@
+﻿@model List<webBanHang.Models.Entities.Order>
+
+@{
+    Layout = "_AdminLayout";
+
+    var totalOrders = Model?.Count ?? 0;
+    var pendingOrders = Model?.Count(x => x.Status == "Chờ xử lý") ?? 0;
+    var shippingOrders = Model?.Count(x => x.Status == "Đang giao") ?? 0;
+    var completedOrders = Model?.Count(x => x.Status == "Hoàn thành") ?? 0;
+
+    decimal totalRevenue = Model?.Sum(x => x.TotalAmount) ?? 0;
+    decimal totalShippingFee = Model?.Sum(x => x.ShippingFee) ?? 0;
+    decimal totalSubtotal = Model?.Sum(x => x.Subtotal) ?? 0;
+
+    double pendingPercent = totalOrders > 0 ? (double)pendingOrders * 100 / totalOrders : 0;
+    double shippingPercent = totalOrders > 0 ? (double)shippingOrders * 100 / totalOrders : 0;
+    double completedPercent = totalOrders > 0 ? (double)completedOrders * 100 / totalOrders : 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/order-admin.css" />
+}
+
+<div class="order-admin-page">
+
+    <div class="page-header">
+        <div>
+            <h2 class="admin-title">📦 Quản lý đơn hàng</h2>
+            <p class="admin-subtitle">Theo dõi nhanh tình trạng đơn hàng và doanh thu cửa hàng</p>
+        </div>
+    </div>
+
+    <section class="dashboard-grid">
+        <div class="dashboard-card primary">
+            <div class="card-icon">📦</div>
+            <div class="card-content">
+                <span class="card-label">Tổng đơn hàng</span>
+                <h3 id="totalOrdersCount">@totalOrders</h3>
+                <p>Tất cả đơn trong hệ thống</p>
+            </div>
+        </div>
+
+        <div class="dashboard-card warning">
+            <div class="card-icon">⏳</div>
+            <div class="card-content">
+                <span class="card-label">Chờ xử lý</span>
+                <h3>@pendingOrders</h3>
+                <p>@pendingPercent.ToString("0.0")% tổng số đơn</p>
+            </div>
+        </div>
+
+        <div class="dashboard-card info">
+            <div class="card-icon">🚚</div>
+            <div class="card-content">
+                <span class="card-label">Đang giao</span>
+                <h3>@shippingOrders</h3>
+                <p>@shippingPercent.ToString("0.0")% tổng số đơn</p>
+            </div>
+        </div>
+
+        <div class="dashboard-card success">
+            <div class="card-icon">✅</div>
+            <div class="card-content">
+                <span class="card-label">Hoàn thành</span>
+                <h3>@completedOrders</h3>
+                <p>@completedPercent.ToString("0.0")% tổng số đơn</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="analytics-grid">
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h3>💰 Tổng quan doanh thu</h3>
+                <span class="analytics-badge">Live</span>
+            </div>
+
+            <div class="finance-list">
+                <div class="finance-item">
+                    <span>Tạm tính</span>
+                    <strong>@totalSubtotal.ToString("N0") đ</strong>
+                </div>
+                <div class="finance-item">
+                    <span>Phí vận chuyển</span>
+                    <strong>@totalShippingFee.ToString("N0") đ</strong>
+                </div>
+                <div class="finance-item total">
+                    <span>Tổng doanh thu</span>
+                    <strong>@totalRevenue.ToString("N0") đ</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h3>📊 Tỷ lệ trạng thái đơn</h3>
+            </div>
+
+            <div class="progress-group">
+                <div class="progress-item">
+                    <div class="progress-top">
+                        <span>Chờ xử lý</span>
+                        <strong>@pendingOrders đơn</strong>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill warning" style="width: @pendingPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-top">
+                        <span>Đang giao</span>
+                        <strong>@shippingOrders đơn</strong>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill info" style="width: @shippingPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-top">
+                        <span>Hoàn thành</span>
+                        <strong>@completedOrders đơn</strong>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill success" style="width: @completedPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="filter-card">
+        <div class="filter-header">
+            <h3>🔎 Bộ lọc đơn hàng</h3>
+            <span class="filter-note">Lọc nhanh theo ngày đặt và trạng thái</span>
+        </div>
+
+        <div class="filter-toolbar">
+            <div class="filter-group">
+                <label for="fromDate">Từ ngày</label>
+                <input type="date" id="fromDate" class="filter-input" />
+            </div>
+
+            <div class="filter-group">
+                <label for="toDate">Đến ngày</label>
+                <input type="date" id="toDate" class="filter-input" />
+            </div>
+
+            <div class="filter-group filter-group-status">
+                <label>Trạng thái</label>
+                <div class="status-filter-buttons">
+                    <button type="button" class="filter-status-btn active" data-status="all">Tất cả</button>
+                    <button type="button" class="filter-status-btn" data-status="Đang giao">Đang giao</button>
+                    <button type="button" class="filter-status-btn" data-status="Hoàn thành">Hoàn thành</button>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" id="applyFilterBtn" class="btn btn-primary">Áp dụng</button>
+                <button type="button" id="resetFilterBtn" class="btn btn-secondary">Đặt lại</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="table-section">
+        <table class="admin-table" id="ordersTable">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Thanh toán</th>
+                    <th>Tạm tính</th>
+                    <th>Ship</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Chi tiết</th>
+                </tr>
+            </thead>
+
+            <tbody id="ordersTableBody">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var order in Model)
+                    {
+                        <tr class="order-row"
+                            data-status="@order.Status"
+                            data-order-date="@order.OrderDate.ToString("yyyy-MM-dd")">
+                            <td>#@order.OrderCode</td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+
+                            <td>
+                                @(order.PaymentMethod == "COD"
+                                    ? "💵 COD"
+                                    : "🏦 QR")
+                            </td>
+
+                            <td>@order.Subtotal.ToString("N0") đ</td>
+                            <td>@order.ShippingFee.ToString("N0") đ</td>
+                            <td>@order.TotalAmount.ToString("N0") đ</td>
+
+                            <td>
+                                @if (order.Status == "Chờ xử lý")
+                                {
+                                    <span class="badge badge-warning">Chờ xử lý</span>
+                                }
+                                else if (order.Status == "Đang giao")
+                                {
+                                    <span class="badge badge-info">Đang giao</span>
+                                }
+                                else if (order.Status == "Hoàn thành")
+                                {
+                                    <span class="badge badge-success">Hoàn thành</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">@order.Status</span>
+                                }
+                            </td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@order.OrderId"
+                                   class="btn btn-primary">
+                                    Xem chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr id="emptyRowDefault">
+                        <td colspan="9" class="empty-state">
+                            Chưa có đơn hàng nào trong hệ thống.
+                        </td>
+                    </tr>
+                }
+
+                <tr id="emptyFilterRow" style="display:none;">
+                    <td colspan="9" class="empty-state">
+                        Không có đơn hàng phù hợp với điều kiện lọc.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const fromDateInput = document.getElementById("fromDate");
+            const toDateInput = document.getElementById("toDate");
+            const applyFilterBtn = document.getElementById("applyFilterBtn");
+            const resetFilterBtn = document.getElementById("resetFilterBtn");
+            const statusButtons = document.querySelectorAll(".filter-status-btn");
+            const orderRows = document.querySelectorAll(".order-row");
+            const emptyFilterRow = document.getElementById("emptyFilterRow");
+            const emptyRowDefault = document.getElementById("emptyRowDefault");
+            const totalOrdersCount = document.getElementById("totalOrdersCount");
+
+            let selectedStatus = "all";
+
+            statusButtons.forEach(button => {
+                button.addEventListener("click", function () {
+                    statusButtons.forEach(btn => btn.classList.remove("active"));
+                    this.classList.add("active");
+                    selectedStatus = this.getAttribute("data-status");
+                });
+            });
+
+            function applyFilters() {
+                const fromDate = fromDateInput.value;
+                const toDate = toDateInput.value;
+                let visibleCount = 0;
+
+                orderRows.forEach(row => {
+                    const rowStatus = row.getAttribute("data-status");
+                    const rowDate = row.getAttribute("data-order-date");
+
+                    const matchStatus = selectedStatus === "all" || rowStatus === selectedStatus;
+                    const matchFromDate = !fromDate || rowDate >= fromDate;
+                    const matchToDate = !toDate || rowDate <= toDate;
+
+                    if (matchStatus && matchFromDate && matchToDate) {
+                        row.style.display = "";
+                        visibleCount++;
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+
+                if (totalOrdersCount) {
+                    totalOrdersCount.textContent = visibleCount;
+                }
+
+                if (emptyRowDefault) {
+                    emptyRowDefault.style.display = "none";
+                }
+
+                if (emptyFilterRow) {
+                    emptyFilterRow.style.display = visibleCount === 0 ? "" : "none";
+                }
+            }
+
+            function resetFilters() {
+                fromDateInput.value = "";
+                toDateInput.value = "";
+                selectedStatus = "all";
+
+                statusButtons.forEach(btn => btn.classList.remove("active"));
+                const allBtn = document.querySelector('.filter-status-btn[data-status="all"]');
+                if (allBtn) {
+                    allBtn.classList.add("active");
+                }
+
+                let visibleCount = 0;
+
+                orderRows.forEach(row => {
+                    row.style.display = "";
+                    visibleCount++;
+                });
+
+                if (totalOrdersCount) {
+                    totalOrdersCount.textContent = visibleCount;
+                }
+
+                if (emptyFilterRow) {
+                    emptyFilterRow.style.display = "none";
+                }
+
+                if (emptyRowDefault && orderRows.length === 0) {
+                    emptyRowDefault.style.display = "";
+                }
+            }
+
+            if (applyFilterBtn) {
+                applyFilterBtn.addEventListener("click", applyFilters);
+            }
+
+            if (resetFilterBtn) {
+                resetFilterBtn.addEventListener("click", resetFilters);
+            }
+        });
+    </script>
+}

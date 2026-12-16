@@ -1,0 +1,108 @@
+﻿@model List<webBanHang.Models.Entities.ShippingFee>
+
+@{
+    var bac = Model.Where(x => x.Region == "Miền Bắc").ToList();
+    var trung = Model.Where(x => x.Region == "Miền Trung").ToList();
+    var nam = Model.Where(x => x.Region == "Miền Nam").ToList();
+}
+
+<link rel="stylesheet" href="~/css/admin-shipping.css" />
+
+<h2>🚚 Quản lý phí vận chuyển</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="Create" method="post" class="shipping-form">
+    @Html.AntiForgeryToken()
+
+    <input name="City" placeholder="Tỉnh/thành" required />
+
+    <select name="Region" required>
+        <option value="">-- Chọn vùng --</option>
+        <option value="Miền Bắc">Miền Bắc</option>
+        <option value="Miền Trung">Miền Trung</option>
+        <option value="Miền Nam">Miền Nam</option>
+    </select>
+
+    <input name="Fee" type="number" step="0.01" placeholder="Phí ship" required />
+
+    <button type="submit">➕ Thêm</button>
+</form>
+
+<div class="shipping-grid">
+    <table class="shipping-box">
+        <thead>
+            <tr><th colspan="3">🚚 Miền Bắc</th></tr>
+            <tr>
+                <th>Tỉnh</th>
+                <th>Phí</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in bac)
+            {
+                <tr>
+                    <td>@item.City</td>
+                    <td>@item.Fee.ToString("N0")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <table class="shipping-box">
+        <thead>
+            <tr><th colspan="3">🚚 Miền Trung </th></tr>
+            <tr>
+                <th>Tỉnh</th>
+                <th>Phí</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in trung)
+            {
+                <tr>
+                    <td>@item.City</td>
+                    <td>@item.Fee.ToString("N0")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <table class="shipping-box">
+        <thead>
+            <tr><th colspan="3">🚚 Miền Nam</th></tr>
+            <tr>
+                <th>Tỉnh</th>
+                <th>Phí</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in nam)
+            {
+                <tr>
+                    <td>@item.City</td>
+                    <td>@item.Fee.ToString("N0")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">✏️ Sửa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

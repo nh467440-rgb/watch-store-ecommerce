@@ -1,0 +1,87 @@
+﻿@model webBanHang.Models.Entities.Coupon
+
+<link rel="stylesheet" href="~/css/coupon.css?v=1" />
+
+<h2 class="text-center">🎟️ Tạo mã giảm giá</h2>
+
+<form method="post" asp-controller="AdminCoupon" asp-action="Create">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label>Mã</label>
+        <input name="Code" required />
+    </div>
+
+    <div class="form-group">
+        <label>Loại giảm giá</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="DiscountType" value="percent" checked />
+                Giảm %
+            </label>
+            <label>
+                <input type="radio" name="DiscountType" value="amount" />
+                Giảm tiền
+            </label>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Giảm (%)</label>
+        <input name="DiscountPercent" type="number" />
+    </div>
+
+    <div class="form-group">
+        <label>Giảm tiền</label>
+        <input name="DiscountAmount" type="number" />
+    </div>
+
+    <div class="form-group">
+        <label>Đơn tối thiểu</label>
+        <input name="MinOrderValue" type="number" />
+    </div>
+
+    <div class="form-group">
+        <label>Số lượng</label>
+        <input name="Quantity" type="number" />
+    </div>
+
+    <div class="form-group">
+        <label>Thời gian áp dụng</label>
+        <div class="date-range">
+            <input type="date" name="StartDate" required />
+            <span>→</span>
+            <input type="date" name="ExpiryDate" required />
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Mô tả</label>
+        <textarea name="Description" rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn-submit">💾 Lưu</button>
+</form>
+
+<script>
+    const percent = document.querySelector("[name='DiscountPercent']");
+    const amount = document.querySelector("[name='DiscountAmount']");
+    const radios = document.querySelectorAll("[name='DiscountType']");
+
+    function update() {
+        const type = document.querySelector("[name='DiscountType']:checked").value;
+
+        if (type === "percent") {
+            percent.disabled = false;
+            amount.disabled = true;
+            amount.value = "";
+        } else {
+            percent.disabled = true;
+            amount.disabled = false;
+            percent.value = "";
+        }
+    }
+
+    radios.forEach(r => r.addEventListener("change", update));
+    update();
+</script>

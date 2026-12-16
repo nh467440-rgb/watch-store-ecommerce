@@ -1,0 +1,119 @@
+﻿@model IEnumerable<webBanHang.Models.Entities.NewsPost>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/news-customer.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Tin tức";
+    string keyword = ViewBag.Keyword as string ?? "";
+    var totalPosts = Model?.Count() ?? 0;
+}
+
+<div class="news-page">
+    <section class="news-hero-box">
+        <div class="news-hero-content">
+            <span class="news-hero-badge">Tin tức & kiến thức đồng hồ</span>
+            <h1 class="news-hero-title">Tin tức mới nhất</h1>
+            <p class="news-hero-desc">
+                Cập nhật bài viết mới, xu hướng, kiến thức sử dụng và những thông tin nổi bật về đồng hồ dành cho bạn.
+            </p>
+
+            <div class="news-hero-stats">
+                <div class="news-stat-card">
+                    <strong>@totalPosts</strong>
+                    <span>Bài viết hiển thị</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="news-filter-section">
+        <div class="news-filter-wrap">
+            <form method="get" class="news-filter-bar news-filter-bar-single">
+                <div class="news-filter-item news-filter-search">
+                    <input type="text"
+                           name="keyword"
+                           value="@keyword"
+                           placeholder="Tìm bài viết..." />
+                </div>
+
+                <div class="news-filter-item news-filter-button">
+                    <button type="submit">Tìm bài viết</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="news-list-section">
+        <div class="news-section-heading">
+            <div>
+                <h2 class="news-section-title">Danh sách bài viết</h2>
+                <p class="news-section-subtitle">
+                    Khám phá các bài viết mới nhất về xu hướng, kiến thức và kinh nghiệm sử dụng đồng hồ.
+                </p>
+            </div>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="news-grid">
+                @foreach (var item in Model)
+                {
+                    var imageUrl = string.IsNullOrEmpty(item.Thumbnail)
+                    ? Url.Content("~/images/no-image.png")
+                    : Url.Content("~/HinhAnh/Post/" + item.Thumbnail);
+
+                    <article class="news-card">
+                        <a asp-controller="News"
+                           asp-action="Details"
+                           asp-route-slug="@item.Slug"
+                           class="news-card-image-link">
+                            <img src="@imageUrl"
+                                 alt="@item.Title"
+                                 class="news-card-image" />
+                        </a>
+
+                        <div class="news-card-body">
+                            <div class="news-card-meta">
+                                <span class="news-card-category">
+                                    @(item.NewsSection?.Name ?? "Tin tức")
+                                </span>
+                                <span class="news-card-date">
+                                    @(item.PublishedAt?.ToString("dd/MM/yyyy") ?? "")
+                                </span>
+                            </div>
+
+                            <h2 class="news-card-title">
+                                <a asp-controller="News"
+                                   asp-action="Details"
+                                   asp-route-slug="@item.Slug">
+                                    @item.Title
+                                </a>
+                            </h2>
+
+                            <p class="news-card-summary">
+                                @(string.IsNullOrWhiteSpace(item.Summary)
+                                    ? "Xem thêm nội dung chi tiết của bài viết này."
+                                    : item.Summary)
+                            </p>
+
+                            <a asp-controller="News"
+                               asp-action="Details"
+                               asp-route-slug="@item.Slug"
+                               class="news-card-link">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="news-empty">
+                Chưa có bài viết nào phù hợp.
+            </div>
+        }
+    </section>
+</div>

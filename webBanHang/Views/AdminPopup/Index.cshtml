@@ -1,0 +1,83 @@
+﻿@model webBanHang.Models.ViewModels.PopupSettingViewModel
+
+@{
+    ViewData["Title"] = "Cài đặt Popup Quảng Cáo";
+}
+
+<link rel="stylesheet" href="~/css/admin-popup.css" />
+
+<h2 class="popup-page-title">🪧 Cài đặt Popup Quảng Cáo</h2>
+
+<div class="popup-toolbar">
+    <a asp-controller="Banner" asp-action="Index" class="btn btn-secondary">
+        ← Quay về 
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<form asp-action="Save" method="post" enctype="multipart/form-data" class="popup-form-card">
+    @Html.AntiForgeryToken()
+    <input asp-for="PopupSettingId" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" placeholder="Ví dụ: Bộ sưu tập đồng hồ mới" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description"
+                  class="form-control"
+                  rows="4"
+                  placeholder="Ví dụ: Khám phá những mẫu đồng hồ tinh tế, hiện đại và sang trọng."></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ButtonText" class="form-label"></label>
+        <input asp-for="ButtonText" class="form-control" placeholder="Ví dụ: Liên hệ ngay" />
+        <span asp-validation-for="ButtonText" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ButtonLink" class="form-label"></label>
+        <input asp-for="ButtonLink" class="form-control" placeholder="/Contact" />
+        <span asp-validation-for="ButtonLink" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageFile" class="form-label"></label>
+        <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+        <div class="popup-help-text">Khuyến nghị ảnh dọc hoặc ảnh popup rõ chủ thể, kích thước tối ưu khoảng 800 x 1000 px.</div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ExistingImageUrl))
+    {
+        <div class="mb-3">
+            <label class="form-label">Ảnh hiện tại</label>
+            <div class="popup-current-image-wrap">
+                <img src="@Model.ExistingImageUrl"
+                     alt="Popup hiện tại"
+                     class="popup-current-image" />
+            </div>
+        </div>
+    }
+
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+
+    <div class="popup-form-actions">
+        <button type="submit" class="btn btn-primary">💾 Lưu cài đặt popup</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

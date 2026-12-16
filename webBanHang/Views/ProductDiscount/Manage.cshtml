@@ -1,0 +1,149 @@
+﻿@model webBanHang.Models.ViewModels.ProductDiscountManageViewModel
+
+@{
+    ViewData["Title"] = "Quản lý giảm giá";
+    var product = Model.Product;
+}
+<link rel="stylesheet" href="~/css/product-discount.css" />
+<div class="container mt-4">
+    <h2>Quản lý giảm giá - @product.Name</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Thêm giảm giá mới</strong>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Input.ProductId" name="ProductId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Sản phẩm / Biến thể áp dụng</label>
+                    <select name="VariantId" class="form-control">
+                        <option value="">-- Áp dụng cho toàn sản phẩm --</option>
+                        @foreach (var v in Model.Variants)
+                        {
+                            var variantName = string.Join(" - ", v.VariantValues.Select(x => x.Value.ValueName));
+
+                            if (Model.Input.VariantId == v.VariantId)
+                            {
+                                <option value="@v.VariantId" selected="selected">
+                                    @variantName - @v.Price.ToString("N0") đ
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@v.VariantId">
+                                    @variantName - @v.Price.ToString("N0") đ
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Giá hiện tại</label>
+                    <input type="text" class="form-control" value="@product.Price.ToString("N0") đ" readonly />
+                    <small class="text-muted">Nếu chọn biến thể thì giá thực tế sẽ lấy theo giá của biến thể.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Kiểu giảm giá</label>
+                    <select name="DiscountType" class="form-control" id="discountType">
+                        @if (Model.Input.DiscountType == "FixedPrice")
+                        {
+                            <option value="Percent">Giảm theo %</option>
+                            <option value="FixedPrice" selected="selected">Nhập giá mới sau giảm</option>
+                        }
+                        else
+                        {
+                            <option value="Percent" selected="selected">Giảm theo %</option>
+                            <option value="FixedPrice">Nhập giá mới sau giảm</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" id="discountValueLabel">Giá trị giảm (%)</label>
+                    <input name="DiscountValue"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           class="form-control"
+                           value="@Model.Input.DiscountValue" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ngày bắt đầu</label>
+                    <input name="StartDate"
+                           type="datetime-local"
+                           class="form-control"
+                           value="@Model.Input.StartDate.ToString("yyyy-MM-ddTHH:mm")" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ngày kết thúc</label>
+                    <input name="EndDate"
+                           type="datetime-local"
+                           class="form-control"
+                           value="@Model.Input.EndDate.ToString("yyyy-MM-ddTHH:mm")" />
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="hidden" name="IsActive" value="false" />
+
+                    @if (Model.Input.IsActive)
+                    {
+                        <input id="IsActive"
+                               name="IsActive"
+                               type="checkbox"
+                               value="true"
+                               class="form-check-input"
+                               checked="checked" />
+                    }
+                    else
+                    {
+                        <input id="IsActive"
+                               name="IsActive"
+                               type="checkbox"
+                               value="true"
+                               class="form-check-input" />
+                    }
+
+                    <label for="IsActive" class="form-check-label">Kích hoạt ngay</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">💾 Lưu giảm giá</button>
+                <a asp-controller="ProductDiscount" asp-action="Discounted" class="btn btn-warning">
+                    🔥 Xem tất cả giảm giá
+                </a>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-secondary">
+                    ← Quay lại sản phẩm
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const discountType = document.getElementById("discountType");
+    const discountValueLabel = document.getElementById("discountValueLabel");
+
+    function updateDiscountLabel() {
+        if (discountType.value === "Percent") {
+            discountValueLabel.textContent = "Giá trị giảm (%)";
+        } else {
+            discountValueLabel.textContent = "Giá mới sau giảm";
+        }
+    }
+
+    discountType.addEventListener("change", updateDiscountLabel);
+    updateDiscountLabel();
+</script>

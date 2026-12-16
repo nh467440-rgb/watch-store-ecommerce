@@ -1,0 +1,98 @@
+﻿@model webBanHang.Models.ViewModels.AboutPageAdminViewModel
+
+@{
+    ViewData["Title"] = "Quản lý trang giới thiệu";
+}
+
+<link rel="stylesheet" href="~/css/admin-about.css" />
+
+<h2 class="about-page-title">ℹ️ Quản lý trang giới thiệu</h2>
+
+<div class="about-toolbar">
+    <a asp-controller="Banner" asp-action="Index" class="btn btn-secondary">
+        ← Quay về 
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<form asp-action="Save" method="post" enctype="multipart/form-data" class="about-form-card">
+    @Html.AntiForgeryToken()
+    <input asp-for="AboutPageId" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="MainTitle" class="form-label"></label>
+        <input asp-for="MainTitle" class="form-control" placeholder="Ví dụ: Về chúng tôi" />
+        <span asp-validation-for="MainTitle" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SubTitle" class="form-label"></label>
+        <input asp-for="SubTitle" class="form-control" placeholder="Ví dụ: Đồng hành cùng chất lượng và uy tín" />
+        <span asp-validation-for="SubTitle" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Content" class="form-label"></label>
+        <textarea asp-for="Content"
+                  class="form-control"
+                  rows="6"
+                  placeholder="Nhập nội dung giới thiệu..."></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Chọn ảnh giới thiệu</label>
+        <input asp-for="ImageFiles" type="file" class="form-control" multiple accept="image/*" />
+        <div class="about-help-text">Có thể chọn nhiều ảnh cùng lúc. Khuyến nghị dùng ảnh rõ nét, cùng tỉ lệ để hiển thị đẹp hơn.</div>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+
+    <div class="about-form-actions">
+        <button type="submit" class="btn btn-primary">💾 Lưu trang giới thiệu</button>
+    </div>
+</form>
+
+@if (Model.ExistingImages != null && Model.ExistingImages.Any())
+{
+    <div class="about-gallery-section">
+        <div class="about-section-header">
+            <h4>Ảnh hiện tại</h4>
+            <p>Quản lý các ảnh đang hiển thị trong trang giới thiệu.</p>
+        </div>
+
+        <div class="about-gallery-grid">
+            @foreach (var item in Model.ExistingImages)
+            {
+                <div class="about-image-card">
+                    <img src="@item.ImageUrl"
+                         class="about-image-thumb"
+                         alt="Ảnh giới thiệu" />
+
+                    <div class="about-image-card-body">
+                        <form asp-action="DeleteImage" method="post" class="about-delete-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.AboutPageImageId" />
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Bạn có chắc muốn xóa ảnh này?');">
+                                🗑️ Xóa ảnh
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

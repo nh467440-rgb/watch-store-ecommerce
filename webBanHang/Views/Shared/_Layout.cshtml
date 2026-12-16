@@ -1,0 +1,442 @@
+﻿@using webBanHang.Data
+@using Microsoft.AspNetCore.Identity
+@using webBanHang.Models.Entities
+@inject AppDbContext _context
+@inject UserManager<ApplicationUser> _userManager
+<link rel="stylesheet" href="~/css/header-search.css" asp-append-version="true" />
+
+@{
+    var systemSetting = _context.ContactInfos.FirstOrDefault();
+
+    var currentUser = User.Identity != null && User.Identity.IsAuthenticated
+        ? await _userManager.GetUserAsync(User)
+        : null;
+
+    var currentAvatar = !string.IsNullOrWhiteSpace(currentUser?.Avatar)
+        ? currentUser.Avatar
+        : "/HinhAnh/user.png";
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHomePage = currentController == "Home" && currentAction == "Index";
+
+    var shopName = !string.IsNullOrWhiteSpace(systemSetting?.ShopName)
+        ? systemSetting.ShopName
+        : "Luxury Store";
+
+    var pageTitle = ViewData["Title"] != null
+        ? $"{ViewData["Title"]} | {shopName}"
+        : shopName;
+
+    var shopEmail = !string.IsNullOrWhiteSpace(systemSetting?.Email)
+        ? systemSetting.Email
+        : "support@example.com";
+
+    var shopPhone = !string.IsNullOrWhiteSpace(systemSetting?.Phone)
+        ? systemSetting.Phone
+        : "0900000000";
+
+    var shopAddress = !string.IsNullOrWhiteSpace(systemSetting?.Address)
+        ? systemSetting.Address
+        : "Đang cập nhật";
+
+    var floatingPhone = !string.IsNullOrWhiteSpace(systemSetting?.FloatingPhone)
+        ? systemSetting.FloatingPhone
+        : shopPhone;
+
+    var floatingEmail = !string.IsNullOrWhiteSpace(systemSetting?.FloatingEmail)
+        ? systemSetting.FloatingEmail
+        : shopEmail;
+
+    var phoneHref = "tel:" + (floatingPhone ?? "").Replace(" ", "").Replace(".", "").Replace("-", "");
+    var emailHref = "mailto:" + floatingEmail;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pageTitle</title>
+    <meta name="description" content="@($"{shopName} - {shopAddress}. Hotline: {shopPhone}. Email: {shopEmail}")" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/product-detail.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/promo-popup.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/header-search.css" asp-append-version="true" />
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <a asp-controller="Home" asp-action="Index">@shopName</a>
+            </div>
+
+            <div class="header-search">
+                <form asp-controller="Product" asp-action="Index" method="get" class="header-search-form" autocomplete="off">
+                    <input type="text"
+                           id="productSearchInput"
+                           name="keyword"
+                           class="header-search-input"
+                           placeholder="Tìm sản phẩm..."
+                           value="@(Context.Request.Query["keyword"])" />
+                    <button type="submit" class="header-search-btn">Tìm</button>
+                </form>
+
+                <div id="searchSuggestionBox" class="search-suggestion-box"></div>
+            </div>
+
+            <nav>
+                <ul class="nav-category">
+                    <li>
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="@(currentController == "Home" ? "active-nav" : "")">Trang chủ</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Product"
+                           asp-action="Index"
+                           class="@(currentController == "Product" ? "active-nav" : "")">Sản phẩm</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Coupon"
+                           asp-action="Index"
+                           class="@(currentController == "Coupon" ? "active-nav" : "")">Ưu đãi</a>
+                    </li>
+                    <li>
+                        <a asp-controller="News"
+                           asp-action="Index"
+                           class="@(currentController == "News" ? "active-nav" : "")">Tin tức</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Contact"
+                           asp-action="Index"
+                           class="@(currentController == "Contact" ? "active-nav" : "")">Liên hệ</a>
+                    </li>
+                    <li>
+                        <a asp-controller="About"
+                           asp-action="Index"
+                           class="@(currentController == "About" ? "active-nav" : "")">Giới thiệu</a>
+                    </li>
+
+                    @if (User.IsInRole("Customer"))
+                    {
+                        <li>
+                            <a asp-controller="Order"
+                               asp-action="History"
+                               class="@(currentController == "Order" ? "active-nav" : "")">Đơn hàng</a>
+                        </li>
+                    }
+
+                    @if (User.IsInRole("Customer"))
+                    {
+                        <li>
+                            <a asp-controller="Favorite"
+                               asp-action="Index"
+                               class="@(currentController == "Favorite" ? "active-nav" : "")">Yêu thích</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <a asp-controller="Account" asp-action="Profile" class="user-info">
+                        <img src="@currentAvatar" alt="Avatar" />
+                        <span>@User.Identity.Name</span>
+                    </a>
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          style="display:inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="logout-btn">Đăng xuất</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="user-icon">
+                        <img src="~/HinhAnh/user.png" alt="User" />
+                    </a>
+                }
+
+                <a asp-controller="Cart" asp-action="Index" class="cart">Giỏ hàng</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container-layout @(isHomePage ? "home-layout" : "")">
+        @if (!isHomePage)
+        {
+            <aside class="sidebar">
+                @if (currentController == "News")
+                {
+                    <h3>Chuyên mục tin tức</h3>
+                    @await Component.InvokeAsync("NewsSectionMenu")
+                }
+                else
+                {
+                    <h3>Danh mục</h3>
+                    @await Component.InvokeAsync("CategoryMenu")
+                }
+            </aside>
+        }
+
+        <main class="content @(isHomePage ? "content-full" : "")">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4 class="footer-brand">@shopName</h4>
+                <p>
+                    Không gian mua sắm tối giản, chuyên nghiệp và đáng tin cậy.
+                    Thông tin hiển thị được đồng bộ từ phần cài đặt hệ thống.
+                </p>
+
+                <div class="footer-contact-list">
+                    <span>Địa chỉ: @shopAddress</span>
+                    <a href="mailto:@shopEmail">Email: @shopEmail</a>
+                    <a href="tel:@shopPhone.Replace(" ", "").Replace(".", "").Replace("-", "")">Hotline: @shopPhone</a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Điều hướng</h4>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li><a asp-controller="Product" asp-action="Index">Sản phẩm</a></li>
+                    <li><a asp-controller="News" asp-action="Index">Tin tức</a></li>
+                    <li><a asp-controller="Contact" asp-action="Index">Liên hệ</a></li>
+                    <li><a asp-controller="About" asp-action="Index">Giới thiệu</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Hỗ trợ</h4>
+                <ul>
+                    <li><a asp-controller="Contact" asp-action="Index">Thông tin liên hệ</a></li>
+                    <li><a asp-controller="Contact" asp-action="Index">Tư vấn mua hàng</a></li>
+                    <li><a asp-controller="Contact" asp-action="Index">Hỗ trợ thanh toán</a></li>
+                    <li><a asp-controller="Contact" asp-action="Index">Chăm sóc khách hàng</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Kết nối</h4>
+                <div class="social-links">
+                    @if (!string.IsNullOrWhiteSpace(systemSetting?.FacebookLink))
+                    {
+                        <a href="@systemSetting.FacebookLink" target="_blank" rel="noopener noreferrer">Facebook</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(systemSetting?.MessengerLink))
+                    {
+                        <a href="@systemSetting.MessengerLink" target="_blank" rel="noopener noreferrer">Messenger</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(systemSetting?.ZaloLink))
+                    {
+                        <a href="@systemSetting.ZaloLink" target="_blank" rel="noopener noreferrer">Zalo</a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © @DateTime.Now.Year @shopName. All rights reserved.
+        </div>
+    </footer>
+
+    @if (systemSetting != null)
+    {
+        <div class="floating-contact-buttons">
+            @if (!string.IsNullOrWhiteSpace(floatingPhone))
+            {
+                <a href="@phoneHref" class="floating-btn" title="Gọi điện">
+                    <img src="~/HinhAnh/floatingcontactbuttons/phone.png" alt="Phone" />
+                </a>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(floatingEmail))
+            {
+                <a href="@emailHref" class="floating-btn" title="Gửi email">
+                    <img src="~/HinhAnh/floatingcontactbuttons/mail.png" alt="Mail" />
+                </a>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(systemSetting.FacebookLink))
+            {
+                <a href="@systemSetting.FacebookLink" target="_blank" rel="noopener noreferrer" class="floating-btn" title="Facebook">
+                    <img src="~/HinhAnh/floatingcontactbuttons/facebook.png" alt="Facebook" />
+                </a>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(systemSetting.MessengerLink))
+            {
+                <a href="@systemSetting.MessengerLink" target="_blank" rel="noopener noreferrer" class="floating-btn" title="Messenger">
+                    <img src="~/HinhAnh/floatingcontactbuttons/messenger.png" alt="Messenger" />
+                </a>
+            }
+        </div>
+    }
+
+    <div id="quickview-modal" class="quickview-modal">
+        <div class="quickview-content">
+            <span class="close-btn" onclick="closeQuickView()">×</span>
+            <div id="quickview-body"></div>
+        </div>
+    </div>
+
+    <partial name="_PromoPopup" />
+
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        function closePromoPopup() {
+            const popup = document.getElementById("promoPopupOverlay");
+            if (popup) {
+                popup.classList.remove("show");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const popup = document.getElementById("promoPopupOverlay");
+            if (!popup) return;
+
+            setTimeout(function () {
+                popup.classList.add("show");
+            }, 500);
+
+            popup.addEventListener("click", function (e) {
+                if (e.target === popup) {
+                    closePromoPopup();
+                }
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const input = document.getElementById("productSearchInput");
+            const box = document.getElementById("searchSuggestionBox");
+
+            if (!input || !box) return;
+
+            let debounceTimer = null;
+            let currentIndex = -1;
+
+            function escapeHtml(text) {
+                if (!text) return "";
+                return text
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function hideSuggestions() {
+                box.classList.remove("show");
+                box.innerHTML = "";
+                currentIndex = -1;
+            }
+
+            function renderSuggestions(items) {
+                if (!items || items.length === 0) {
+                    box.innerHTML = '<div class="search-empty">Không tìm thấy sản phẩm phù hợp</div>';
+                    box.classList.add("show");
+                    return;
+                }
+
+                box.innerHTML = items.map(item => `
+                                    <a href="/Product/Details/${item.productId}" class="search-suggestion-item">
+                                        <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" class="search-suggestion-thumb" />
+                                        <div class="search-suggestion-info">
+                                            <div class="search-suggestion-name">${escapeHtml(item.name)}</div>
+                                            <div class="search-suggestion-price">${escapeHtml(item.priceText)}</div>
+                                        </div>
+                                    </a>
+                                `).join("");
+
+                box.classList.add("show");
+                currentIndex = -1;
+            }
+
+            async function fetchSuggestions(keyword) {
+                if (!keyword || keyword.trim().length < 2) {
+                    hideSuggestions();
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/Search/Suggest?keyword=${encodeURIComponent(keyword)}`);
+                    if (!response.ok) {
+                        hideSuggestions();
+                        return;
+                    }
+
+                    const data = await response.json();
+                    renderSuggestions(data);
+                } catch {
+                    hideSuggestions();
+                }
+            }
+
+            function updateActiveItem(items) {
+                items.forEach(item => item.classList.remove("active"));
+
+                if (currentIndex >= 0 && currentIndex < items.length) {
+                    items[currentIndex].classList.add("active");
+                }
+            }
+
+            input.addEventListener("input", function () {
+                const keyword = this.value;
+
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    fetchSuggestions(keyword);
+                }, 250);
+            });
+
+            input.addEventListener("keydown", function (e) {
+                const items = box.querySelectorAll(".search-suggestion-item");
+                if (!items.length) return;
+
+                if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    currentIndex = (currentIndex + 1) % items.length;
+                    updateActiveItem(items);
+                } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    currentIndex = (currentIndex - 1 + items.length) % items.length;
+                    updateActiveItem(items);
+                } else if (e.key === "Enter" && currentIndex >= 0) {
+                    e.preventDefault();
+                    items[currentIndex].click();
+                } else if (e.key === "Escape") {
+                    hideSuggestions();
+                }
+            });
+
+            input.addEventListener("focus", function () {
+                if (input.value.trim().length >= 2) {
+                    fetchSuggestions(input.value.trim());
+                }
+            });
+
+            document.addEventListener("click", function (e) {
+                if (!box.contains(e.target) && e.target !== input) {
+                    hideSuggestions();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

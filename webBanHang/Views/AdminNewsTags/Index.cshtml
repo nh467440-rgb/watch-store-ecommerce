@@ -1,0 +1,80 @@
+﻿@model IEnumerable<webBanHang.Models.Entities.NewsTag>
+
+<link rel="stylesheet" href="~/css/admin-news-tag.css" asp-append-version="true" />
+
+@{
+    ViewData["Title"] = "Quản lý thẻ tin tức";
+    var backUrl = Url.Action("Index", "AdminNewsPosts");
+}
+
+<div class="news-tag-page">
+    <div class="news-tag-header">
+        <div>
+            <h1>Quản lý thẻ tin tức</h1>
+            <p>Thêm, sửa, xóa thẻ để gắn cho các bài viết tin tức.</p>
+        </div>
+
+        <div class="news-tag-header-actions">
+            <a href="@backUrl" class="news-btn news-btn-secondary">← Quay lại quản lý tin tức</a>
+
+            <a asp-action="Create"
+               asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+               class="news-btn news-btn-primary">
+                ➕ Thêm thẻ mới
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="news-alert news-alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="news-alert news-alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="news-tag-card">
+        <div class="news-table-wrap">
+            <table class="news-table">
+                <thead>
+                    <tr>
+                        <th style="width:80px;">ID</th>
+                        <th>Tên thẻ</th>
+                        <th>Slug</th>
+                        <th style="width:220px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Name</td>
+                            <td>@item.Slug</td>
+                            <td>
+                                <div class="news-action-group">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.Id"
+                                       asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+                                       class="news-btn news-btn-warning">
+                                        Sửa
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@item.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Bạn có chắc muốn xóa thẻ này?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="news-btn news-btn-danger">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

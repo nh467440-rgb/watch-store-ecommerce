@@ -1,0 +1,270 @@
+﻿@model List<webBanHang.Models.CartItem>
+@using webBanHang.Helpers
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var now = DateTime.Now;
+}
+
+<div class="cart-page">
+    <section class="cart-hero">
+        <div class="cart-hero-content">
+            <span class="cart-hero-badge">Giỏ hàng & thanh toán</span>
+            <h1 class="cart-hero-title">Giỏ hàng của bạn</h1>
+            <p class="cart-hero-desc">
+                Kiểm tra lại sản phẩm, chọn biến thể phù hợp và thanh toán nhanh những món hàng bạn muốn mua.
+            </p>
+        </div>
+    </section>
+
+    <div class="cart-container">
+        <div class="cart-page-header">
+            <div>
+                <h2 class="cart-heading">🛒 Giỏ hàng (@Model.Sum(x => x.Quantity) sản phẩm)</h2>
+                <p class="cart-subtitle">
+                    Chọn sản phẩm cần thanh toán và kiểm tra lại thông tin trước khi đặt hàng.
+                </p>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="cart-empty-box">
+                <h3>Giỏ hàng trống</h3>
+                <p>Bạn chưa thêm sản phẩm nào vào giỏ hàng.</p>
+
+                <a asp-controller="Product" asp-action="Index" class="cart-empty-btn">
+                    Tiếp tục mua sắm
+                </a>
+            </div>
+        }
+        else
+        {
+            decimal total = 0;
+
+            <div class="cart-list-card">
+                @foreach (var item in Model)
+                {
+                    var img = item.Product.Images?.FirstOrDefault()?.ImageUrl
+                    ?? "/HinhAnh/no-image.png";
+
+                    var productDiscount = item.Product.Discounts?
+                    .Where(d => d.IsActive
+                    && d.VariantId == null
+                    && d.StartDate <= now
+                    && d.EndDate >= now)
+                    .OrderByDescending(d => d.DiscountId)
+                    .FirstOrDefault();
+
+                    decimal originalPrice;
+                    decimal finalPrice;
+
+                    if (item.Variant != null)
+                    {
+                        var variantDiscount = item.Product.Discounts?
+                        .Where(d => d.IsActive
+                        && d.VariantId == item.Variant.VariantId
+                        && d.StartDate <= now
+                        && d.EndDate >= now)
+                        .OrderByDescending(d => d.DiscountId)
+                        .FirstOrDefault();
+
+                        var appliedDiscount = variantDiscount ?? productDiscount;
+
+                        originalPrice = item.Product.Price + item.Variant.Price;
+                        finalPrice = PriceHelper.GetFinalPrice(originalPrice, appliedDiscount);
+                    }
+                    else
+                    {
+                        originalPrice = item.Product.Price;
+                        finalPrice = PriceHelper.GetFinalPrice(originalPrice, productDiscount);
+                    }
+
+                    var subtotal = finalPrice * item.Quantity;
+                    total += subtotal;
+
+                    <div class="cart-item">
+                        <div class="cart-check-wrap">
+                            <input type="checkbox"
+                                   class="cart-check"
+                                   value="@item.Product.ProductId-@(item.Variant?.VariantId ?? 0)"
+                                   data-price="@finalPrice"
+                                   data-qty="@item.Quantity" />
+                        </div>
+
+                        <div class="cart-image-wrap">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Product.ProductId">
+                                <img src="@img" class="cart-img" alt="@item.Product.Name" />
+                            </a>
+                        </div>
+
+                        <div class="cart-info">
+                            <h4>@item.Product.Name</h4>
+
+                            @if (item.Product.ProductVariants != null && item.Product.ProductVariants.Any())
+                            {
+                                <div class="variant-select-wrap">
+                                    <label>Phân loại</label>
+                                    <select class="variant-select"
+                                            data-product="@item.Product.ProductId"
+                                            data-old="@item.Variant?.VariantId">
+                                        @foreach (var v in item.Product.ProductVariants)
+                                        {
+                                            var optionOriginalPrice = item.Product.Price + v.Price;
+
+                                            var optionVariantDiscount = item.Product.Discounts?
+                                            .Where(d => d.IsActive
+                                            && d.VariantId == v.VariantId
+                                            && d.StartDate <= now
+                                            && d.EndDate >= now)
+                                            .OrderByDescending(d => d.DiscountId)
+                                            .FirstOrDefault();
+
+                                            var optionAppliedDiscount = optionVariantDiscount ?? productDiscount;
+                                            var optionFinalPrice = PriceHelper.GetFinalPrice(optionOriginalPrice, optionAppliedDiscount);
+
+                                            var optionVariantName = string.Join(" - ", v.VariantValues.Select(x => x.Value.ValueName));
+
+                                            if (item.Variant?.VariantId == v.VariantId)
+                                            {
+                                                <option value="@v.VariantId" selected="selected">
+                                                    @optionVariantName
+                                                    (@optionFinalPrice.ToString("N0") đ)
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@v.VariantId">
+                                                    @optionVariantName
+                                                    (@optionFinalPrice.ToString("N0") đ)
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            }
+
+                            @if (finalPrice < originalPrice)
+                            {
+                                <p class="price">
+                                    <span class="final-price">@finalPrice.ToString("N0") đ</span>
+                                    <span class="old-price">
+                                        @originalPrice.ToString("N0") đ
+                                    </span>
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="price">
+                                    <span class="final-price">@finalPrice.ToString("N0") đ</span>
+                                </p>
+                            }
+                        </div>
+
+                        <div class="cart-qty">
+                            <a asp-action="Decrease"
+                               asp-route-productId="@item.Product.ProductId"
+                               asp-route-variantId="@item.Variant?.VariantId"
+                               class="qty-btn">➖</a>
+
+                            <span class="qty-value">@item.Quantity</span>
+
+                            <a asp-action="Increase"
+                               asp-route-productId="@item.Product.ProductId"
+                               asp-route-variantId="@item.Variant?.VariantId"
+                               class="qty-btn">➕</a>
+                        </div>
+
+                        <div class="cart-subtotal">
+                            @subtotal.ToString("N0") đ
+                        </div>
+
+                        <div class="cart-remove-wrap">
+                            <a asp-action="Remove"
+                               asp-route-productId="@item.Product.ProductId"
+                               asp-route-variantId="@item.Variant?.VariantId"
+                               class="remove">✖</a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="cart-actions">
+                <div class="cart-selected-total">
+                    <span>Đã chọn</span>
+                    <strong id="selectedTotal">0 đ</strong>
+                </div>
+
+                <button type="button" id="checkoutBtn" class="checkout-btn">
+                    Thanh toán
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    const checks = document.querySelectorAll(".cart-check");
+    const totalEl = document.getElementById("selectedTotal");
+
+    function updateTotal() {
+        let total = 0;
+
+        checks.forEach(cb => {
+            if (cb.checked) {
+                total += Number(cb.dataset.price) * Number(cb.dataset.qty);
+            }
+        });
+
+        totalEl.innerText = Number(total).toLocaleString() + " đ";
+    }
+
+    checks.forEach(cb => {
+        cb.addEventListener("change", updateTotal);
+    });
+
+    document.getElementById("checkoutBtn")?.addEventListener("click", function () {
+        const checkedItems = document.querySelectorAll(".cart-check:checked");
+        const selected = [];
+
+        checkedItems.forEach(cb => {
+            selected.push(cb.value);
+        });
+
+        if (selected.length === 0) {
+            alert("❌ Chọn sản phẩm trước!");
+            return;
+        }
+
+        const query = encodeURIComponent(selected.join(","));
+        window.location.href = "/Order/CheckoutSelected?items=" + query;
+    });
+
+    document.querySelectorAll(".variant-select").forEach(select => {
+        select.addEventListener("change", function () {
+            fetch("/Cart/UpdateVariant", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    productId: this.dataset.product,
+                    oldVariantId: this.dataset.old,
+                    newVariantId: this.value
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+        });
+    });
+</script>

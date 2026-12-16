@@ -1,0 +1,30 @@
+﻿@model List<webBanHang.Models.Entities.NewsSection>
+
+@{
+    var selectedSectionIdRaw = Context.Request.Query["sectionId"].ToString();
+    int.TryParse(selectedSectionIdRaw, out var selectedSectionId);
+}
+
+<ul class="category-menu">
+    <li class="category-item">
+        <a asp-controller="News"
+           asp-action="Index"
+           class="category-link @(selectedSectionId == 0 ? "active-category" : "")">
+            <span class="dot"></span>
+            Tất cả bài viết
+        </a>
+    </li>
+
+    @foreach (var item in Model)
+    {
+        <li class="category-item">
+            <a asp-controller="News"
+               asp-action="Index"
+               asp-route-sectionId="@item.Id"
+               class="category-link @(selectedSectionId == item.Id ? "active-category" : "")">
+                <span class="dot"></span>
+                @item.Name
+            </a>
+        </li>
+    }
+</ul>

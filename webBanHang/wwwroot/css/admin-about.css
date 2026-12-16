@@ -1,0 +1,319 @@
+﻿:root {
+    --ab-primary: #0f172a;
+    --ab-primary-2: #1e293b;
+    --ab-text: #0f172a;
+    --ab-muted: #64748b;
+    --ab-border: #dbe3ee;
+    --ab-bg: #f8fafc;
+    --ab-card: #ffffff;
+    --ab-card-soft: #fbfdff;
+    --ab-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
+    --ab-shadow-soft: 0 8px 18px rgba(15, 23, 42, 0.04);
+    --ab-radius-xl: 24px;
+    --ab-radius-lg: 18px;
+    --ab-radius-md: 14px;
+    --ab-radius-sm: 10px;
+    --ab-success-bg: #ecfdf5;
+    --ab-success-text: #166534;
+    --ab-success-border: #bbf7d0;
+    --ab-secondary-bg: #f8fafc;
+    --ab-secondary-text: #334155;
+    --ab-secondary-border: #cbd5e1;
+    --ab-danger-bg: #fef2f2;
+    --ab-danger-text: #b91c1c;
+    --ab-danger-border: #fecaca;
+    --ab-danger-text-plain: #dc2626;
+}
+
+body {
+    background: var(--ab-bg);
+    color: var(--ab-text);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* PAGE */
+.about-page-title,
+h2 {
+    margin: 0 0 20px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ab-text);
+}
+
+.about-toolbar {
+    margin-bottom: 18px;
+}
+
+/* ALERT */
+.alert {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--ab-shadow-soft);
+}
+
+.alert-success {
+    background: var(--ab-success-bg);
+    color: var(--ab-success-text);
+    border-color: var(--ab-success-border);
+}
+
+/* FORM CARD */
+.about-form-card {
+    max-width: 980px;
+    background: var(--ab-card);
+    border: 1px solid var(--ab-border);
+    border-radius: var(--ab-radius-xl);
+    box-shadow: var(--ab-shadow);
+    padding: 28px;
+}
+
+    .about-form-card .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .about-form-card .form-control {
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        background: #fff;
+        color: var(--ab-text);
+        font-size: 14px;
+        line-height: 1.5;
+        box-shadow: none;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+    }
+
+        .about-form-card .form-control:focus {
+            border-color: #94a3b8;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.12);
+        }
+
+    .about-form-card textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .about-form-card .text-danger {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ab-danger-text-plain) !important;
+    }
+
+.about-help-text {
+    margin-top: 8px;
+    color: var(--ab-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* CHECKBOX */
+.about-form-card .form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 22px;
+}
+
+.about-form-card .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #111827;
+}
+
+.about-form-card .form-check-label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ab-text);
+}
+
+/* BUTTON */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 9px 16px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    transition: all 0.22s ease;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+    .btn:hover {
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+
+.btn-sm {
+    min-height: 34px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--ab-primary), var(--ab-primary-2));
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #111827, #334155);
+        color: #fff;
+    }
+
+.btn-secondary {
+    background: var(--ab-secondary-bg);
+    color: var(--ab-secondary-text);
+    border-color: var(--ab-secondary-border);
+}
+
+    .btn-secondary:hover {
+        background: #eef2f7;
+        color: #0f172a;
+    }
+
+.btn-danger {
+    background: var(--ab-danger-bg);
+    color: var(--ab-danger-text);
+    border-color: var(--ab-danger-border);
+}
+
+    .btn-danger:hover {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+/* ACTIONS */
+.about-form-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+/* GALLERY */
+.about-gallery-section {
+    margin-top: 28px;
+    padding: 24px;
+    background: var(--ab-card);
+    border: 1px solid var(--ab-border);
+    border-radius: var(--ab-radius-xl);
+    box-shadow: var(--ab-shadow);
+}
+
+.about-section-header {
+    margin-bottom: 18px;
+}
+
+    .about-section-header h4 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--ab-text);
+    }
+
+    .about-section-header p {
+        margin: 0;
+        color: var(--ab-muted);
+        font-size: 14px;
+    }
+
+.about-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.about-image-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    border: 1px solid var(--ab-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--ab-shadow-soft);
+}
+
+.about-image-thumb {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    background: #fff;
+}
+
+.about-image-card-body {
+    padding: 14px;
+    text-align: center;
+}
+
+.about-delete-form {
+    margin: 0;
+}
+
+/* SPACING HELPERS */
+.mb-3 {
+    margin-bottom: 18px !important;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .about-gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    h2,
+    .about-page-title {
+        font-size: 24px;
+        margin-bottom: 16px;
+    }
+
+    .about-form-card,
+    .about-gallery-section {
+        padding: 20px 16px;
+        border-radius: 20px;
+    }
+
+    .about-form-actions {
+        flex-direction: column;
+    }
+
+        .about-form-actions .btn,
+        .about-toolbar .btn {
+            width: 100%;
+        }
+
+    .about-gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-image-thumb {
+        height: 240px;
+    }
+}

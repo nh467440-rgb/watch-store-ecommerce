@@ -1,0 +1,50 @@
+﻿@model webBanHang.Models.Entities.NewsTag
+
+<link rel="stylesheet" href="~/css/admin-news-tag.css" asp-append-version="true" />
+
+@{
+    ViewData["Title"] = "Sửa thẻ tin tức";
+    var returnUrl = ViewBag.ReturnUrl as string;
+    var backUrl = string.IsNullOrWhiteSpace(returnUrl)
+        ? Url.Action("Index", "AdminNewsTags")
+        : returnUrl;
+}
+
+<div class="news-tag-page">
+    <div class="news-tag-header">
+        <div>
+            <h1>Sửa thẻ tin tức</h1>
+            <p>Cập nhật thông tin thẻ tin tức.</p>
+        </div>
+
+        <a href="@backUrl" class="news-btn news-btn-secondary">← Quay lại</a>
+    </div>
+
+    <div class="news-tag-card">
+        <form asp-action="Edit" method="post" class="news-tag-form">
+            <input asp-for="Id" type="hidden" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            <div class="news-tag-form-group">
+                <label asp-for="Name">Tên thẻ</label>
+                <input asp-for="Name" class="news-tag-input" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="news-tag-form-group">
+                <label asp-for="Slug">Slug</label>
+                <input asp-for="Slug" class="news-tag-input" />
+                <span asp-validation-for="Slug" class="text-danger"></span>
+            </div>
+
+            <div class="news-tag-actions">
+                <button type="submit" class="news-btn news-btn-primary">Cập nhật thẻ</button>
+                <a href="@backUrl" class="news-btn news-btn-secondary">← Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

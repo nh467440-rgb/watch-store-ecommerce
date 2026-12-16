@@ -1,0 +1,75 @@
+﻿@model webBanHang.Models.Entities.ProductAttributeValue
+
+@{
+    ViewData["Title"] = "Sửa giá trị thuộc tính";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-attribute.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/product-attribute-edit.css" asp-append-version="true" />
+}
+
+<div class="attribute-edit-page">
+    <div class="attribute-edit-shell">
+        <div class="attribute-edit-topbar">
+            <div class="attribute-edit-topbar__left">
+                <span class="attribute-edit-badge">Quản trị giá trị thuộc tính</span>
+                <h2>Sửa giá trị thuộc tính</h2>
+                <p>Cập nhật tên giá trị và giá mặc định với giao diện đồng bộ, rõ ràng và dễ thao tác.</p>
+            </div>
+
+            <div class="attribute-edit-topbar__right">
+                <a asp-controller="ProductAttribute"
+                   asp-action="Index"
+                   class="attribute-edit-back-btn">
+                    ← Quay lại danh sách thuộc tính
+                </a>
+            </div>
+        </div>
+
+        <div class="attribute-edit-card">
+            <form asp-controller="ProductAttribute" asp-action="EditValue" method="post" class="attribute-edit-form">
+                <input type="hidden" asp-for="ValueId" />
+
+                <div class="attribute-edit-section">
+                    <div class="attribute-edit-section__head">
+                        <h3>Thông tin giá trị</h3>
+                        <span>Edit value</span>
+                    </div>
+
+                    <div class="attribute-edit-grid">
+                        <div class="attribute-edit-field">
+                            <label asp-for="ValueName">Tên giá trị</label>
+                            <input asp-for="ValueName" class="form-control" required />
+                            <span asp-validation-for="ValueName" class="text-danger"></span>
+                        </div>
+
+                        <div class="attribute-edit-field">
+                            <label asp-for="DefaultPrice">Giá mặc định (đ)</label>
+                            <input asp-for="DefaultPrice"
+                                   class="form-control"
+                                   type="number"
+                                   min="0"
+                                   step="1000"
+                                   required />
+                            <span asp-validation-for="DefaultPrice" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="attribute-edit-actions">
+                 
+
+                    <button type="submit" class="attribute-edit-submit-btn">
+                        💾 Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

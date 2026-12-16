@@ -1,0 +1,100 @@
+﻿@model List<webBanHang.Models.Entities.Banner>
+
+@{
+    ViewData["Title"] = "Quản lý Banner";
+}
+
+<link rel="stylesheet" href="~/css/admin-banner.css" />
+
+<h2 class="banner-page-title">🖼️ Quản lý Banner</h2>
+
+<div class="banner-toolbar">
+    <div class="banner-toolbar-actions">
+        <a asp-action="Create" class="btn btn-primary">+ Thêm banner</a>
+
+        <a asp-controller="AdminPopup" asp-action="Index" class="btn btn-info">
+            🪧 Cài đặt Popup
+        </a>
+
+        <a asp-controller="AdminAbout" asp-action="Index" class="btn btn-secondary">
+            ℹ️ Quản lý giới thiệu
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="banner-table-wrap">
+    <table class="banner-table">
+        <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Nội dung</th>
+                <th>Nút CTA</th>
+                <th>Thứ tự</th>
+                <th>Hiển thị</th>
+                <th style="width:220px; text-align:center;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td style="width:200px;">
+                        <img src="@item.ImageUrl"
+                             alt="@item.Title"
+                             class="banner-thumb" />
+                    </td>
+                    <td>
+                        <div class="banner-title">@item.Title</div>
+
+                        @if (!string.IsNullOrWhiteSpace(item.Subtitle))
+                        {
+                            <div class="banner-subtitle">@item.Subtitle</div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                        {
+                            <div class="banner-desc">
+                                @item.Description
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        <div class="banner-title" style="font-size:14px;">
+                            @(string.IsNullOrWhiteSpace(item.ButtonText) ? "Chưa có" : item.ButtonText)
+                        </div>
+                        <div class="banner-link">@item.LinkUrl</div>
+                    </td>
+                    <td>@item.DisplayOrder</td>
+                    <td>
+                        <span class="banner-badge @(item.IsActive ? "active" : "inactive")">
+                            @(item.IsActive ? "Hiện" : "Ẩn")
+                        </span>
+                    </td>
+                    <td>
+                        <div class="banner-actions">
+                            <a asp-action="Edit"
+                               asp-route-id="@item.BannerId"
+                               class="btn btn-warning btn-sm">
+                                ✏️ Sửa
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@item.BannerId"
+                                  method="post"
+                                  class="inline-delete-form"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa banner này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm">🗑️ Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

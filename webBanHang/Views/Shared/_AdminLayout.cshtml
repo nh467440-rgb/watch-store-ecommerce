@@ -1,0 +1,173 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using webBanHang.Data
+@inject AppDbContext _context
+
+@{
+    var newOrderCount = _context.Orders.Count(o => o.Status == "Chờ xử lý");
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Admin - Đồng hồ Store</title>
+
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/category-admin.css" />
+    <link rel="stylesheet" href="~/css/order-admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-layout-modern.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <h2>⚙️ Admin</h2>
+
+            <ul>
+
+                <li>
+                    <a asp-controller="Admin" asp-action="Revenue">
+                        📊 Thống kê doanh thu
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="AdminOrder" asp-action="Index">
+                        📦 Đơn hàng
+                        <span class="badge">@newOrderCount</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="AdminShipping" asp-action="Index">
+                        🚚 Phí vận chuyển
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="ContactMessage" asp-action="Index">
+                        📩 Liên hệ
+                        <span class="badge">@(ViewBag.Unread ?? 0)</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Product" asp-action="Index">
+                        📷 Sản phẩm
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="ProductDiscount" asp-action="Discounted">
+                        🔥 Giảm giá
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="AdminCoupon" asp-action="Index">
+                        🎟️ Mã giảm giá
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="AdminNewsPosts" asp-action="Index">
+                        📰 Quản lý tin tức
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="AdminUser" asp-action="Index">
+                        👤 Tài khoản
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="Banner" asp-action="Index">
+                        🏠 Cài đặt Home
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-controller="AdminSystem" asp-action="Index">
+                        ⚙️ Cài đặt hệ thống
+                    </a>
+                </li>
+
+            </ul>
+
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="admin-content">
+
+            <!-- HEADER -->
+            <header class="admin-header">
+
+                <div class="header-left">
+                    Xin chào Admin: <b>@User.Identity?.Name</b>
+                </div>
+
+                <!-- THỐNG KÊ BÊN PHẢI -->
+                <div class="admin-stats">
+
+                    @if (ViewBag.CategoryStats != null)
+                    {
+                        foreach (var item in ViewBag.CategoryStats)
+                        {
+                            <div class="stat-box">
+                                <b>@item.Name</b>
+                                <span>@item.Count sản phẩm</span>
+                            </div>
+                        }
+                    }
+
+                    @if (ViewBag.AttributeStats != null)
+                    {
+                        foreach (var item in ViewBag.AttributeStats)
+                        {
+                            <div class="stat-box">
+                                <b>@item.Name</b>
+                                <span>@item.Count giá trị</span>
+                            </div>
+                        }
+                    }
+
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    <button type="submit" class="logout-btn">
+                        Đăng xuất
+                    </button>
+
+                </form>
+
+            </header>
+
+            <!-- BODY -->
+            <div class="admin-body">
+                @RenderBody()
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- jQuery -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <!-- Validation -->
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

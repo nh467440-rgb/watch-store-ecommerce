@@ -1,0 +1,94 @@
+﻿@model List<webBanHang.Models.Entities.Category>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý danh mục";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/category-admin.css" asp-append-version="true" />
+}
+
+<div class="category-admin-page">
+    <div class="category-admin-shell">
+        <div class="category-admin-topbar">
+            <div class="category-admin-topbar__left">
+                <span class="category-admin-badge">Quản trị danh mục</span>
+                <h2>Quản lý danh mục</h2>
+                <p>Thêm mới hoặc xóa danh mục sản phẩm trong cùng một màn hình quản trị, giao diện đồng bộ với module sản phẩm.</p>
+            </div>
+
+            <div class="category-admin-topbar__right">
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   class="category-admin-back-btn">
+                    ← Quay lại 
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="category-admin-alert category-admin-alert--error">
+                @TempData["Error"]
+            </div>
+        }
+
+        <div class="category-admin-card">
+            <div class="category-admin-grid">
+                <section class="category-admin-section">
+                    <div class="category-admin-section__head">
+                        <h3>Thêm danh mục mới</h3>
+                        <span>Create category</span>
+                    </div>
+
+                    <form asp-action="Create" method="post" class="category-admin-form">
+                        <div class="category-admin-field">
+                            <label for="categoryName">Tên danh mục</label>
+                            <input type="text"
+                                   id="categoryName"
+                                   name="categoryName"
+                                   class="form-control"
+                                   placeholder="Nhập tên danh mục..."
+                                   required />
+                        </div>
+
+                        <div class="category-admin-actions">
+                            <button type="submit" class="category-admin-btn category-admin-btn--primary">
+                                ➕ Thêm danh mục
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="category-admin-section">
+                    <div class="category-admin-section__head">
+                        <h3>Xóa danh mục</h3>
+                        <span>Delete category</span>
+                    </div>
+
+                    <form asp-action="Delete" method="post" class="category-admin-form">
+                        <div class="category-admin-field">
+                            <label for="categoryId">Chọn danh mục để xóa</label>
+                            <select id="categoryId" name="categoryId" class="form-control">
+                                @foreach (var c in Model)
+                                {
+                                    <option value="@c.CategoryId">@c.CategoryName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="category-admin-actions">
+                            <button type="submit"
+                                    class="category-admin-btn category-admin-btn--danger"
+                                    onclick="return confirm('Bạn chắc chắn muốn xóa?')">
+                                🗑 Xóa danh mục
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+﻿@model webBanHang.Models.Entities.ShippingFee
+
+<link rel="stylesheet" href="~/css/admin-shipping.css" />
+
+<div class="edit-container">
+    <h2>✏️ Sửa phí vận chuyển</h2>
+
+    <form asp-action="Edit" method="post" class="shipping-form">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <input asp-for="City" placeholder="Tỉnh/thành" required />
+        <span asp-validation-for="City" class="text-danger"></span>
+
+        <select asp-for="Region" required>
+            <option value="">-- Chọn vùng --</option>
+            <option value="Miền Bắc">Miền Bắc</option>
+            <option value="Miền Trung">Miền Trung</option>
+            <option value="Miền Nam">Miền Nam</option>
+        </select>
+        <span asp-validation-for="Region" class="text-danger"></span>
+
+        <input asp-for="Fee" type="number" step="0.01" placeholder="Phí ship" required />
+        <span asp-validation-for="Fee" class="text-danger"></span>
+
+        <button type="submit">💾 Lưu</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

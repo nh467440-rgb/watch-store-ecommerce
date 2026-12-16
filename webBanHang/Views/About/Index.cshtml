@@ -1,0 +1,169 @@
+﻿@model webBanHang.Models.Entities.AboutPage
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/about-page.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Giới thiệu";
+
+    var images = Model?.Images?
+        .OrderBy(x => x.DisplayOrder)
+        .ThenBy(x => x.AboutPageImageId)
+        .ToList() ?? new List<webBanHang.Models.Entities.AboutPageImage>();
+}
+
+@if (Model == null || !Model.IsActive)
+{
+    <section class="about-empty-wrap">
+        <div class="about-empty-box">
+            <h2>Chưa có nội dung giới thiệu</h2>
+            <p>Admin chưa cấu hình trang giới thiệu.</p>
+        </div>
+    </section>
+}
+else
+{
+    <div class="about-page">
+        <section class="about-hero-box">
+            <div class="about-hero-content">
+                <span class="about-hero-badge">Giới thiệu & câu chuyện thương hiệu</span>
+                <h1 class="about-hero-title">@Model.MainTitle</h1>
+
+                @if (!string.IsNullOrWhiteSpace(Model.SubTitle))
+                {
+                    <p class="about-hero-desc">@Model.SubTitle</p>
+                }
+            </div>
+        </section>
+
+        <section class="about-page-wrap">
+            <div class="about-page-container">
+                <div class="about-top-grid">
+                    <div class="about-left">
+                        <div class="about-intro-card">
+                            <h2 class="about-section-title">Về chúng tôi</h2>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.SubTitle))
+                            {
+                                <h3 class="about-sub-title">@Model.SubTitle</h3>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="about-right">
+                        @if (!string.IsNullOrWhiteSpace(Model.Content))
+                        {
+                            <div class="about-content-box">
+                                <div class="about-content-text">
+                                    @Html.Raw(Model.Content.Replace("\n", "<br />"))
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (images.Count > 0)
+                {
+                    <div class="about-gallery-section">
+                        <div class="about-gallery-header">
+                            <div>
+                                <h3>Hình ảnh nổi bật</h3>
+                                <p>Những khoảnh khắc và hình ảnh tiêu biểu của thương hiệu.</p>
+                            </div>
+                        </div>
+
+                        <div class="about-gallery-wrapper">
+                            @if (images.Count > 3)
+                            {
+                                <button type="button" class="about-gallery-btn prev" onclick="changeGalleryGroup(-1)">
+                                    &#10094;
+                                </button>
+                            }
+
+                            <div class="about-gallery-track" id="aboutGalleryTrack">
+                                @for (int i = 0; i < images.Count; i++)
+                                {
+                                    var img = images[i];
+                                    <div class="about-gallery-item">
+                                        <div class="about-gallery-card">
+                                            <img src="@img.ImageUrl" alt="Ảnh giới thiệu @(i + 1)" />
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            @if (images.Count > 3)
+                            {
+                                <button type="button" class="about-gallery-btn next" onclick="changeGalleryGroup(1)">
+                                    &#10095;
+                                </button>
+                            }
+                        </div>
+
+                        @if (images.Count > 3)
+                        {
+                            <div class="about-gallery-dots" id="aboutGalleryDots"></div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        let currentGroup = 0;
+        const itemsPerGroup = 3;
+        let totalItems = 0;
+        let totalGroups = 0;
+
+        function renderGallery() {
+            const track = document.getElementById("aboutGalleryTrack");
+            const items = document.querySelectorAll(".about-gallery-item");
+            const dotsContainer = document.getElementById("aboutGalleryDots");
+
+            if (!track || !items.length) return;
+
+            totalItems = items.length;
+            totalGroups = Math.ceil(totalItems / itemsPerGroup);
+
+            const offsetPercent = currentGroup * 100;
+            track.style.transform = `translateX(-${offsetPercent}%)`;
+
+            if (dotsContainer) {
+                dotsContainer.innerHTML = "";
+
+                for (let i = 0; i < totalGroups; i++) {
+                    const dot = document.createElement("button");
+                    dot.type = "button";
+                    dot.className = "about-gallery-dot" + (i === currentGroup ? " active" : "");
+                    dot.onclick = function () {
+                        currentGroup = i;
+                        renderGallery();
+                    };
+                    dotsContainer.appendChild(dot);
+                }
+            }
+        }
+
+        function changeGalleryGroup(step) {
+            currentGroup += step;
+
+            if (currentGroup < 0) {
+                currentGroup = totalGroups - 1;
+            }
+
+            if (currentGroup >= totalGroups) {
+                currentGroup = 0;
+            }
+
+            renderGallery();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            renderGallery();
+        });
+    </script>
+}

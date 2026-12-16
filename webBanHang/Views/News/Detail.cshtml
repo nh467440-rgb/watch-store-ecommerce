@@ -1,0 +1,100 @@
+﻿@model webBanHang.Models.Entities.NewsPost
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/news-customer.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = Model.Title;
+    var relatedPosts = ViewBag.RelatedPosts as List<webBanHang.Models.Entities.NewsPost>;
+}
+
+<div class="news-detail-page">
+    <div class="news-container">
+        <div class="news-detail-layout">
+            <main class="news-detail-main">
+                <div class="news-detail-breadcrumb">
+                    <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    <span>/</span>
+                    <a asp-controller="News" asp-action="Index">Tin tức</a>
+                    <span>/</span>
+                    <span>@Model.Title</span>
+                </div>
+
+                <article class="news-detail-article">
+                    <div class="news-detail-meta">
+                        <span class="news-detail-category">@Model.NewsSection?.Name</span>
+                        <span class="news-detail-date">@Model.PublishedAt?.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+
+                    <h1 class="news-detail-title">@Model.Title</h1>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Summary))
+                    {
+                        <p class="news-detail-summary">@Model.Summary</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Thumbnail))
+                    {
+                        <div class="news-detail-cover-wrap">
+                            <img src="~/HinhAnh/Post/@Model.Thumbnail"
+                                 alt="@Model.Title"
+                                 class="news-detail-cover" />
+                        </div>
+                    }
+
+                    <div class="news-detail-content">
+                        @Html.Raw(Model.Content)
+                    </div>
+
+                    @if (Model.NewsPostTags != null && Model.NewsPostTags.Any())
+                    {
+                        <div class="news-detail-tags">
+                            <span class="news-detail-tags-label">Thẻ:</span>
+
+                            @foreach (var item in Model.NewsPostTags)
+                            {
+                                <span class="news-detail-tag">@item.NewsTag?.Name</span>
+                            }
+                        </div>
+                    }
+                </article>
+            </main>
+
+            <aside class="news-detail-sidebar">
+                <div class="news-side-card">
+                    <h3>Bài viết liên quan</h3>
+
+                    @if (relatedPosts != null && relatedPosts.Any())
+                    {
+                        <div class="news-related-list">
+                            @foreach (var item in relatedPosts)
+                            {
+                                <a asp-controller="News" asp-action="Details" asp-route-slug="@item.Slug" class="news-related-item">
+                                    <img src="@(string.IsNullOrEmpty(item.Thumbnail) ? Url.Content("~/images/no-image.png") : Url.Content("~/HinhAnh/Post/" + item.Thumbnail))"
+                                         alt="@item.Title"
+                                         class="news-related-thumb" />
+
+                                    <div class="news-related-info">
+                                        <h4>@item.Title</h4>
+                                        <span>@item.PublishedAt?.ToString("dd/MM/yyyy")</span>
+                                    </div>
+                                </a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Chưa có bài viết liên quan.</p>
+                    }
+                </div>
+
+                <div class="news-side-card">
+                    <a asp-controller="News" asp-action="Index" class="news-back-button">
+                        ← Quay lại danh sách tin tức
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>

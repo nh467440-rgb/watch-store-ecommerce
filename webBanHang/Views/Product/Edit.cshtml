@@ -1,0 +1,310 @@
+﻿@model webBanHang.Models.Entities.Product
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-product.css" />
+    <style>
+        .variant-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+
+        .attr-row {
+            margin: 8px 0;
+        }
+
+        .error-list {
+            color: red;
+            margin-bottom: 15px;
+        }
+
+        .preview-item {
+            display: inline-block;
+            margin: 5px;
+            text-align: center;
+        }
+    </style>
+}
+
+<div class="product-create">
+    <h2>Sửa sản phẩm</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div asp-validation-summary="All" class="error-list"></div>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="ProductId" />
+
+        <input asp-for="Name" placeholder="Tên sản phẩm" required />
+        <span asp-validation-for="Name" class="text-danger"></span>
+
+        <input asp-for="Price" placeholder="Giá gốc sản phẩm" type="number" min="0" required />
+        <span asp-validation-for="Price" class="text-danger"></span>
+
+        <!-- SỐ LƯỢNG CHUNG (disable nếu có variant) -->
+        <div id="quantityWrapper">
+            <input asp-for="Quantity" id="productQuantity" placeholder="Số lượng tổng (nếu không dùng variant)" type="number" min="0" />
+            <span asp-validation-for="Quantity" class="text-danger"></span>
+        </div>
+
+        <!-- HÌNH ẢNH -->
+        <label>Hình ảnh sản phẩm</label>
+        <div class="upload-box">
+            <div id="previewContainer">
+                @if (Model.Images != null && Model.Images.Any())
+                {
+                    foreach (var img in Model.Images)
+                    {
+                        <div class="preview-item">
+                            <img src="@img.ImageUrl" style="width:90px; height:90px; object-fit:cover;" />
+                            <label style="display:block; font-size:12px;">
+                                <input type="checkbox" name="deletedImages" value="@img.ImageId" />
+                                ❌ Xóa ảnh này
+                            </label>
+                        </div>
+                    }
+                }
+            </div>
+            <label class="upload-btn">
+                + Upload ảnh mới
+                <input type="file" name="imageFiles" multiple accept="image/*" onchange="previewImages(event)" />
+            </label>
+        </div>
+
+        <select asp-for="CategoryId" asp-items="@(new SelectList(ViewBag.Categories, "CategoryId", "CategoryName"))">
+            <option value="0">-- Chọn danh mục --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+
+        <textarea asp-for="Description" placeholder="Mô tả sản phẩm"></textarea>
+
+        <!-- BIẾN THỂ HIỆN CÓ (chỉ xem, không chỉnh) -->
+        <h4 style="margin-top: 25px;">Biến thể hiện tại (sẽ bị thay thế nếu sinh mới)</h4>
+        @if (Model.ProductVariants != null && Model.ProductVariants.Any())
+        {
+            <div id="currentVariants" style="margin-bottom: 20px;">
+                @foreach (var variant in Model.ProductVariants.Where(v => v.IsActive))
+                {
+                    <div style="border:1px solid #ccc; padding:10px; margin-bottom:10px; background:#f0f8ff; border-radius:4px;">
+                        <strong>@string.Join(" - ", variant.VariantValues?.Select(vv => vv.Value?.ValueName ?? "N/A") ?? Enumerable.Empty<string>())</strong><br />
+                        Giá: @variant.Price.ToString("N0") đ<br />
+                        Tồn kho: @variant.StockQuantity
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p style="color: #888;">Chưa có biến thể nào cho sản phẩm này.</p>
+        }
+
+        <!-- THUỘC TÍNH – giống hệt Create -->
+        <h4>Sinh / Cập nhật biến thể mới</h4>
+        @if (ViewBag.Attributes != null)
+        {
+            foreach (var attr in ViewBag.Attributes)
+            {
+                <div style="margin-bottom: 20px;">
+                    <b>@attr.AttributeName</b>
+                    <div>
+                        @foreach (var v in attr.Values)
+                        {
+                            <label style="margin-right: 15px; display: inline-block;">
+                                <input type="checkbox"
+                                       class="attr-checkbox"
+                                       name="selectedValues"
+                                       value="@v.ValueId"
+                                       data-group="@attr.AttributeId"
+                                       data-attr="@(attr.AttributeName)"
+                                       data-name="@(v.ValueName)"
+                                       data-price="@(v.DefaultPrice)" />
+                                @v.ValueName
+                                <span style="color: #28a745;">
+                                    (+@v.DefaultPrice.ToString("N0") đ)
+                                </span>
+                            </label>
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+        <button type="button" id="generateVariantsBtn" class="btn btn-primary mt-3">
+            Sinh biến thể mới
+        </button>
+
+        <div id="variantsContainer" class="mt-4"></div>
+
+        <button type="submit" class="btn btn-success mt-4">💾 Cập nhật sản phẩm</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let allFiles = [];
+
+        // Preview ảnh mới (giống Create)
+        window.previewImages = function (event) {
+            const container = document.getElementById("previewContainer");
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                allFiles.push(file);
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const box = document.createElement("div");
+                    box.className = "preview-item";
+                    const img = document.createElement("img");
+                    img.src = e.target.result;
+                    img.style.width = "90px";
+                    img.style.height = "90px";
+                    img.style.objectFit = "cover";
+                    const btn = document.createElement("span");
+                    btn.innerHTML = "✖";
+                    btn.style.cursor = "pointer";
+                    btn.style.color = "red";
+                    btn.style.fontWeight = "bold";
+                    btn.onclick = function () {
+                        const index = allFiles.indexOf(file);
+                        if (index > -1) allFiles.splice(index, 1);
+                        box.remove();
+                        updateInputFiles();
+                    };
+                    box.appendChild(img);
+                    box.appendChild(btn);
+                    container.appendChild(box);
+                };
+                reader.readAsDataURL(file);
+            });
+            updateInputFiles();
+        };
+
+        function updateInputFiles() {
+            const dt = new DataTransfer();
+            allFiles.forEach(f => dt.items.add(f));
+            document.querySelector('input[name="imageFiles"]').files = dt.files;
+        }
+
+        // Logic variant – ĐỒNG BỘ HOÀN TOÀN VỚI CREATE
+        const quantityInput = document.getElementById("productQuantity");
+        const variantsContainer = document.getElementById("variantsContainer");
+
+        quantityInput.addEventListener("input", function () {
+            const val = parseInt(this.value) || 0;
+            if (val > 0) {
+                document.querySelectorAll(".attr-checkbox").forEach(cb => {
+                    cb.checked = false;
+                    cb.disabled = true;
+                });
+                variantsContainer.innerHTML = '';
+            } else {
+                document.querySelectorAll(".attr-checkbox").forEach(cb => cb.disabled = false);
+            }
+        });
+
+        document.getElementById('generateVariantsBtn').addEventListener('click', generateVariants);
+
+        function generateVariants() {
+            const checked = Array.from(document.querySelectorAll('.attr-checkbox:checked'));
+            if (checked.length === 0) {
+                variantsContainer.innerHTML = '<p style="color:red; padding:10px; border:1px solid red;">Vui lòng chọn ít nhất một thuộc tính để sinh biến thể.</p>';
+                return;
+            }
+
+            const groups = {};
+            checked.forEach(cb => {
+                const groupId = cb.dataset.group || 'unknown';
+                if (!groups[groupId]) groups[groupId] = [];
+                groups[groupId].push({
+                    id: cb.value,
+                    name: cb.dataset.name || 'Unknown',
+                    attrName: cb.dataset.attr || 'Thuộc tính',
+                    defaultPrice: Number(cb.dataset.price) || 0
+                });
+            });
+
+            const combos = cartesian(Object.values(groups));
+            variantsContainer.innerHTML = '';
+
+            combos.forEach((combo, index) => {
+                const variantName = combo.map(x => x.name).join(" - ");
+                const basePrice = Number(document.querySelector('input[name="Price"]').value) || 0;
+                const initialTotal = basePrice + combo.reduce((sum, x) => sum + x.defaultPrice, 0);
+
+                let html = `
+                                    <div class="variant-item">
+                                        <b>${variantName}</b><br><br>
+                                        <strong>Giá các thuộc tính (có thể chỉnh sửa):</strong><br>
+                                `;
+
+                combo.forEach(attr => {
+                    html += `
+                                        <div class="attr-row">
+                                            ${attr.attrName}:
+                                            <input type="number" class="attr-price-input"
+                                                   value="${attr.defaultPrice}" min="0" step="1000"
+                                                   style="width: 120px; margin: 0 5px;" />
+                                            đ
+                                            <input type="hidden" name="variants[${index}].ValueIds" value="${attr.id}" />
+                                        </div>
+                                    `;
+                });
+
+                html += `
+                                        <br>
+                                        <label><b>Giá bán biến thể:</b></label>
+                                        <input type="number" class="variant-total-price"
+                                               name="variants[${index}].Price"
+                                               value="${initialTotal}" readonly
+                                               style="width: 150px; background:#e3f2fd; font-weight:bold;" />
+                                        đ<br><br>
+
+                                        <label><b>Tồn kho biến thể này:</b></label>
+                                        <input type="number" name="variants[${index}].StockQuantity"
+                                               value="0" min="0" style="width: 100px; margin-left: 10px;" />
+                                    </div>
+                                `;
+
+                variantsContainer.innerHTML += html;
+            });
+
+            // Gắn sự kiện cập nhật tổng giá (giống Create)
+            document.querySelectorAll('.variant-item').forEach(item => {
+                const inputs = item.querySelectorAll('.attr-price-input');
+                const totalInput = item.querySelector('.variant-total-price');
+                const basePrice = Number(document.querySelector('input[name="Price"]').value) || 0;
+                inputs.forEach(inp => {
+                    inp.addEventListener('input', () => {
+                        let sum = 0;
+                        inputs.forEach(i => sum += Number(i.value) || 0);
+                        totalInput.value = basePrice + sum; // 🔥 FIX
+                    });
+                });
+            });
+        }
+
+        function cartesian(arrays) {
+            if (arrays.length === 0) return [[]];
+            return arrays.reduce((acc, curr) => acc.flatMap(a => curr.map(b => [...a, b])), [[]]);
+        }
+
+        // Khởi tạo: disable Quantity nếu đã có biến thể hiện tại hoặc check sẵn
+        document.addEventListener("DOMContentLoaded", function () {
+            const hasVariants = document.getElementById("currentVariants")?.innerHTML.trim() !== '';
+            const checkedCount = document.querySelectorAll('.attr-checkbox:checked').length;
+
+            if (hasVariants || checkedCount > 0) {
+                quantityInput.disabled = true;
+                quantityInput.value = "";
+            }
+        });
+    </script>
+}

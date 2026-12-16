@@ -1,0 +1,16 @@
+﻿@model List<webBanHang.Models.Entities.Category>
+
+<ul class="category-menu">
+    @foreach (var item in Model)
+    {
+        <li class="category-item">
+            <a asp-controller="Product"
+               asp-action="Index"
+               asp-route-categoryId="@item.CategoryId"
+               class="category-link">
+                <span class="dot"></span>
+                @item.CategoryName
+            </a>
+        </li>
+    }
+</ul>

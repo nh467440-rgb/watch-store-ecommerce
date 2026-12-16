@@ -1,0 +1,155 @@
+﻿@model List<webBanHang.Models.Entities.ProductAttribute>
+
+@{
+    ViewData["Title"] = "Quản lý thuộc tính sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-attribute.css" asp-append-version="true" />
+}
+
+<div class="container-fluid">
+    <div class="attribute-index-topbar">
+        <div class="attribute-index-topbar__left">
+            <span class="attribute-index-badge">Quản trị thuộc tính</span>
+            <h2>Quản lý thuộc tính sản phẩm</h2>
+            <p>Quản lý thuộc tính, giá trị thuộc tính và cấu hình dữ liệu dùng cho biến thể sản phẩm.</p>
+        </div>
+
+        <div class="attribute-index-topbar__right">
+            <a asp-controller="Product"
+               asp-action="Index"
+               class="attribute-index-back-btn">
+                ← Quay lại Product/Index
+            </a>
+        </div>
+    </div>
+    <!-- Thông báo -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+  
+    <!-- Thêm thuộc tính -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Thêm thuộc tính mới</h4>
+            <form asp-controller="ProductAttribute" asp-action="CreateAttribute" method="post" class="form-inline">
+                @Html.AntiForgeryToken()
+                <input name="name" class="form-control" placeholder="Tên thuộc tính..." required />
+                <button type="submit" class="btn btn-primary">Thêm</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách -->
+    @if (Model.Any())
+    {
+        foreach (var attr in Model)
+        {
+            <div class="attribute-card">
+
+                <div class="attribute-header">
+                    <h3>@attr.AttributeName</h3>
+
+                    <div>
+                        <a asp-action="EditAttribute"
+                           asp-route-id="@attr.AttributeId"
+                           class="action-link action-edit">Sửa</a>
+
+                        <!-- FIX RZ1031 -->
+                        <form asp-action="DeleteAttribute"
+                              asp-route-id="@attr.AttributeId"
+                              method="post"
+                              style="display:inline;"
+                              data-name="@attr.AttributeName"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa thuộc tính ' + this.dataset.name + ' không?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="action-delete">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Giá trị -->
+                @if (attr.Values != null && attr.Values.Any())
+                {
+                    <ul class="value-list">
+                        @foreach (var v in attr.Values)
+                        {
+                            <li class="value-item">
+                                <span>
+                                    @v.ValueName
+                                    <span class="default-price">
+                                        (@v.DefaultPrice.ToString("N0") đ)
+                                    </span>
+                                </span>
+
+                                <div>
+                                    <a asp-action="EditValue"
+                                       asp-route-id="@v.ValueId"
+                                       class="action-link action-edit">Sửa</a>
+
+                                    <!-- FIX RZ1031 -->
+                                    <form asp-action="DeleteValue"
+                                          asp-route-id="@v.ValueId"
+                                          method="post"
+                                          style="display:inline;"
+                                          data-name="@v.ValueName"
+                                          onsubmit="return confirm('Xác nhận xóa giá trị ' + this.dataset.name + ' không?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="action-delete">Xóa</button>
+                                    </form>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có giá trị</p>
+                }
+
+                <!-- Thêm giá trị -->
+                <form asp-action="CreateValue" method="post" class="form-inline mt-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="attributeId" value="@attr.AttributeId" />
+
+                    <input name="valueName"
+                           class="form-control"
+                           placeholder="Thêm giá trị..."
+                           required />
+
+                    <input type="number"
+                           name="defaultPrice"
+                           class="form-control"
+                           placeholder="Giá (đ)"
+                           min="0"
+                           step="1000"
+                           style="width:150px;" />
+
+                    <button type="submit" class="btn btn-success">Thêm</button>
+                </form>
+
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">Chưa có thuộc tính nào</div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

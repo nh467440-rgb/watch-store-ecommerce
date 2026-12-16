@@ -1,0 +1,71 @@
+﻿@inject webBanHang.Data.AppDbContext _context
+
+@{
+    var popup = _context.PopupSettings
+        .Where(x => x.IsActive)
+        .OrderByDescending(x => x.PopupSettingId)
+        .FirstOrDefault();
+}
+
+@if (popup != null)
+{
+    <div id="promoPopupOverlay" class="promo-popup-overlay" style="display:none;">
+        <div class="promo-popup-box">
+            <button type="button" id="promoPopupCloseBtn" class="promo-close-btn">×</button>
+
+            <div class="promo-popup-content">
+                @if (!string.IsNullOrWhiteSpace(popup.ImageUrl))
+                {
+                    <div class="promo-popup-image">
+                        <img src="@popup.ImageUrl" alt="@popup.Title" />
+                    </div>
+                }
+
+                <div class="promo-popup-text">
+                    <span class="promo-badge">Ưu đãi nổi bật</span>
+                    <h3>@popup.Title</h3>
+
+                    @if (!string.IsNullOrWhiteSpace(popup.Description))
+                    {
+                        <p>@popup.Description</p>
+                    }
+
+                    <div class="promo-popup-actions">
+                        <a href="@popup.ButtonLink" class="btn btn-dark promo-contact-btn">
+                            @popup.ButtonText
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const popupKey = "site_popup_shown";
+            const popupOverlay = document.getElementById("promoPopupOverlay");
+            const closeBtn = document.getElementById("promoPopupCloseBtn");
+
+            if (!popupOverlay) return;
+
+            const alreadyShown = sessionStorage.getItem(popupKey);
+
+            if (alreadyShown !== "true") {
+                popupOverlay.style.display = "flex";
+                sessionStorage.setItem(popupKey, "true");
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener("click", function () {
+                    popupOverlay.style.display = "none";
+                });
+            }
+
+            popupOverlay.addEventListener("click", function (e) {
+                if (e.target === popupOverlay) {
+                    popupOverlay.style.display = "none";
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,144 @@
+﻿@model List<webBanHang.Models.Entities.Order>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/order-history.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/order-cancel.css" asp-append-version="true" />
+}
+
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng";
+}
+
+<div class="order-history-page">
+    <section class="order-history-hero">
+        <div class="order-history-hero-content">
+            <span class="order-history-badge">Theo dõi & quản lý đơn hàng</span>
+            <h1 class="order-history-title">Lịch sử đơn hàng</h1>
+            <p class="order-history-desc">
+                Xem lại các đơn hàng đã đặt, phương thức thanh toán, tổng tiền và trạng thái xử lý đơn hàng của bạn.
+            </p>
+        </div>
+    </section>
+
+    <div class="order-history-content">
+        <div class="order-history-header">
+            <div>
+                <h2 class="order-history-heading">Danh sách đơn hàng</h2>
+                <p class="order-history-subtitle">
+                    Tổng cộng @(Model?.Count ?? 0) đơn hàng.
+                </p>
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="order-action-alert success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="order-action-alert error">
+                @TempData["Error"]
+            </div>
+        }
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="order-history-table-wrap">
+                <table class="order-history-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Thanh toán</th>
+                            <th>Tạm tính</th>
+                            <th>Ship</th>
+                            <th>Giảm giá</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            var canCancel = order.Status == "Chờ xử lý";
+
+                            <tr>
+                                <td class="order-code-cell">#@order.OrderCode</td>
+
+                                <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                <td>
+                                    <span class="payment-badge @(order.PaymentMethod == "COD" ? "cod" : "qr")">
+                                        @(order.PaymentMethod == "COD" ? "💵 COD" : "🏦 QR")
+                                    </span>
+                                </td>
+
+                                <td>@order.Subtotal.ToString("N0") đ</td>
+                                <td>@order.ShippingFee.ToString("N0") đ</td>
+                                <td>@order.DiscountAmount.ToString("N0") đ</td>
+                                <td class="order-total">@order.TotalAmount.ToString("N0") đ</td>
+
+                                <td>
+                                    <span class="status-badge status-badge-@GetStatusClass(order.Status)">
+                                        @order.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="order-action-stack">
+                                        <a asp-controller="Order"
+                                           asp-action="Detail"
+                                           asp-route-id="@order.OrderId"
+                                           class="order-detail-btn">
+                                            Xem chi tiết
+                                        </a>
+
+                                        @if (canCancel)
+                                        {
+                                            <form asp-controller="Order"
+                                                  asp-action="Cancel"
+                                                  asp-route-id="@order.OrderId"
+                                                  method="post"
+                                                  class="cancel-order-form"
+                                                  onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này không?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="cancel-order-btn">
+                                                    Hủy đơn hàng
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="order-history-empty">
+                Bạn chưa có đơn hàng nào.
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    public string GetStatusClass(string? status)
+    {
+        return status switch
+        {
+            "Chờ xử lý" => "pending",
+            "Đang giao" => "shipping",
+            "Hoàn thành" => "completed",
+            "Đã hủy" => "cancelled",
+            _ => "default"
+        };
+    }
+}

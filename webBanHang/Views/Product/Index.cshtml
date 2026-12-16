@@ -1,0 +1,633 @@
+﻿@model webBanHang.Models.ViewModels.ProductListPageViewModel
+@using webBanHang.Models.ViewModels
+@using webBanHang.Models.Entities
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+
+    var allProducts = Model.CategoryGroups?
+        .SelectMany(g => g.Products ?? Enumerable.Empty<Product>())
+        .ToList() ?? new List<Product>();
+
+    var totalProducts = allProducts.Count;
+    var totalCategories = Model.CategoryGroups?.Count() ?? 0;
+    var totalRootCategories = Model.Categories?.Count() ?? 0;
+
+    var discountedProducts = allProducts.Count(item =>
+        item.Discounts != null &&
+        item.Discounts.Any(d => d.IsActive && d.StartDate <= DateTime.Now && d.EndDate >= DateTime.Now));
+
+    var totalValue = allProducts.Sum(item => item.Price);
+    var averagePrice = totalProducts > 0 ? totalValue / totalProducts : 0;
+
+    var highestPriceProduct = allProducts
+        .OrderByDescending(x => x.Price)
+        .FirstOrDefault();
+
+    var lowestPriceProduct = allProducts
+        .OrderBy(x => x.Price)
+        .FirstOrDefault();
+
+    var largestGroup = Model.CategoryGroups?
+        .OrderByDescending(g => g.Products?.Count ?? 0)
+        .FirstOrDefault();
+
+    decimal discountRate = totalProducts > 0
+        ? Math.Round((decimal)discountedProducts * 100 / totalProducts, 1)
+        : 0;
+
+    decimal categoryCoverageRate = totalRootCategories > 0
+        ? Math.Round((decimal)totalCategories * 100 / totalRootCategories, 1)
+        : 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/product-detail.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/product-admin-actions.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/product-admin-dashboard.css" asp-append-version="true" />
+}
+
+<h2 class="page-title">Sản phẩm</h2>
+
+@if (User.IsInRole("Admin"))
+{
+    <section class="product-admin-dashboard">
+        <div class="product-admin-dashboard__header">
+            <div>
+                <span class="product-admin-dashboard__eyebrow">Dashboard quản trị</span>
+                <h3>Tổng quan hệ thống sản phẩm</h3>
+                <p>Theo dõi nhanh số lượng sản phẩm, danh mục, giá trị hiển thị và các sản phẩm đang giảm giá.</p>
+            </div>
+        </div>
+
+        <div class="product-admin-stats-grid">
+            <div class="admin-stat-card admin-stat-card-primary">
+                <div class="admin-stat-card__icon">📦</div>
+                <div class="admin-stat-card__content">
+                    <span class="admin-stat-card__label">Tổng sản phẩm hiển thị</span>
+                    <strong class="admin-stat-card__value">@totalProducts</strong>
+                    <span class="admin-stat-card__note">Sản phẩm đang được render trên trang</span>
+                </div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__icon">🗂️</div>
+                <div class="admin-stat-card__content">
+                    <span class="admin-stat-card__label">Nhóm danh mục đang hiển thị</span>
+                    <strong class="admin-stat-card__value">@totalCategories</strong>
+                    <span class="admin-stat-card__note">Danh mục có sản phẩm trong trang hiện tại</span>
+                </div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__icon">🏷️</div>
+                <div class="admin-stat-card__content">
+                    <span class="admin-stat-card__label">Danh mục tổng</span>
+                    <strong class="admin-stat-card__value">@totalRootCategories</strong>
+                    <span class="admin-stat-card__note">Số danh mục từ bộ lọc quản trị</span>
+                </div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__icon">🔥</div>
+                <div class="admin-stat-card__content">
+                    <span class="admin-stat-card__label">Sản phẩm đang giảm giá</span>
+                    <strong class="admin-stat-card__value">@discountedProducts</strong>
+                    <span class="admin-stat-card__note">Tỷ lệ giảm giá: @discountRate%</span>
+                </div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__icon">💰</div>
+                <div class="admin-stat-card__content">
+                    <span class="admin-stat-card__label">Tổng giá trị niêm yết</span>
+                    <strong class="admin-stat-card__value">@totalValue.ToString("N0") đ</strong>
+                    <span class="admin-stat-card__note">Tính trên giá gốc của sản phẩm</span>
+                </div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-card__icon">📊</div>
+                <div class="admin-stat-card__content">
+                    <span class="admin-stat-card__label">Giá trung bình</span>
+                    <strong class="admin-stat-card__value">@averagePrice.ToString("N0") đ</strong>
+                    <span class="admin-stat-card__note">Trung bình theo toàn bộ sản phẩm hiển thị</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-admin-insights">
+            <div class="admin-insight-panel">
+                <div class="admin-insight-panel__head">
+                    <h4>Phân tích nhanh</h4>
+                    <span class="admin-insight-badge">Live summary</span>
+                </div>
+
+                <div class="admin-insight-list">
+                    <div class="admin-insight-item">
+                        <span class="admin-insight-item__label">Danh mục nhiều sản phẩm nhất</span>
+                        <strong class="admin-insight-item__value">
+                            @(largestGroup != null ? $"{largestGroup.CategoryName} ({largestGroup.Products.Count} SP)" : "Chưa có dữ liệu")
+                        </strong>
+                    </div>
+
+                    <div class="admin-insight-item">
+                        <span class="admin-insight-item__label">Sản phẩm giá cao nhất</span>
+                        <strong class="admin-insight-item__value">
+                            @(highestPriceProduct != null ? $"{highestPriceProduct.Name} - {highestPriceProduct.Price.ToString("N0")} đ" : "Chưa có dữ liệu")
+                        </strong>
+                    </div>
+
+                    <div class="admin-insight-item">
+                        <span class="admin-insight-item__label">Sản phẩm giá thấp nhất</span>
+                        <strong class="admin-insight-item__value">
+                            @(lowestPriceProduct != null ? $"{lowestPriceProduct.Name} - {lowestPriceProduct.Price.ToString("N0")} đ" : "Chưa có dữ liệu")
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-insight-panel">
+                <div class="admin-insight-panel__head">
+                    <h4>Tiến độ quản trị</h4>
+                    <span class="admin-insight-badge admin-insight-badge-soft">Overview</span>
+                </div>
+
+                <div class="admin-progress-block">
+                    <div class="admin-progress-row">
+                        <div class="admin-progress-row__top">
+                            <span>Tỷ lệ sản phẩm đang giảm giá</span>
+                            <strong>@discountRate%</strong>
+                        </div>
+                        <div class="admin-progress">
+                            <div class="admin-progress__bar" style="width:@discountRate%"></div>
+                        </div>
+                    </div>
+
+                    <div class="admin-progress-row">
+                        <div class="admin-progress-row__top">
+                            <span>Mức phủ danh mục hiển thị</span>
+                            <strong>@categoryCoverageRate%</strong>
+                        </div>
+                        <div class="admin-progress">
+                            <div class="admin-progress__bar admin-progress__bar-secondary" style="width:@categoryCoverageRate%"></div>
+                        </div>
+                    </div>
+
+                    <div class="admin-progress-row">
+                        <div class="admin-progress-row__top">
+                            <span>Mức độ sẵn sàng quản trị</span>
+                            <strong>100%</strong>
+                        </div>
+                        <div class="admin-progress">
+                            <div class="admin-progress__bar admin-progress__bar-success" style="width:100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="product-toolbar product-toolbar-enhanced">
+    <form asp-controller="Product" asp-action="Index" method="get" class="product-filter-form">
+        <input type="hidden" name="keyword" value="@Model.Keyword" />
+
+        <div class="product-filter-list-safe">
+            <a asp-controller="Product"
+               asp-action="Index"
+               asp-route-keyword="@Model.Keyword"
+               class="product-filter-item-safe @(
+                   string.IsNullOrWhiteSpace(Model.Filter) &&
+                   string.IsNullOrWhiteSpace(Model.Sort) &&
+                   !Model.CategoryId.HasValue ? "active" : "")">
+                Tất cả
+            </a>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               asp-route-filter="discount"
+               asp-route-keyword="@Model.Keyword"
+               class="product-filter-item-safe @(Model.Filter == "discount" ? "active" : "")">
+                Đang giảm giá
+            </a>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               asp-route-sort="bestseller"
+               asp-route-keyword="@Model.Keyword"
+               class="product-filter-item-safe @(Model.Sort == "bestseller" ? "active" : "")">
+                Bán chạy
+            </a>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               asp-route-sort="price_desc"
+               asp-route-keyword="@Model.Keyword"
+               asp-route-filter="@Model.Filter"
+               asp-route-categoryId="@Model.CategoryId"
+               class="product-filter-item-safe @(Model.Sort == "price_desc" ? "active" : "")">
+                Giá cao đến thấp
+            </a>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               asp-route-sort="price_asc"
+               asp-route-keyword="@Model.Keyword"
+               asp-route-filter="@Model.Filter"
+               asp-route-categoryId="@Model.CategoryId"
+               class="product-filter-item-safe @(Model.Sort == "price_asc" ? "active" : "")">
+                Giá thấp đến cao
+            </a>
+
+            @if (User.IsInRole("Admin") && Model.Categories != null && Model.Categories.Any())
+            {
+                @foreach (var category in Model.Categories)
+                {
+                    <a asp-controller="Product"
+                       asp-action="Index"
+                       asp-route-categoryId="@category.CategoryId"
+                       asp-route-keyword="@Model.Keyword"
+                       asp-route-sort="@Model.Sort"
+                       asp-route-filter="@Model.Filter"
+                       class="product-filter-item-safe @(Model.CategoryId == category.CategoryId ? "active" : "")">
+                        @category.CategoryName
+                    </a>
+                }
+            }
+        </div>
+    </form>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="admin-action-bar">
+            <a asp-controller="Product"
+               asp-action="Create"
+               class="admin-action-btn admin-action-btn-primary">
+                + Thêm sản phẩm
+            </a>
+
+            <a asp-controller="Category"
+               asp-action="Index"
+               class="admin-action-btn admin-action-btn-secondary">
+                + Thêm danh mục
+            </a>
+
+            <a asp-area="Admin"
+               asp-controller="ProductAttribute"
+               asp-action="Index"
+               class="admin-action-btn admin-action-btn-secondary">
+                + Thêm thuộc tính
+            </a>
+        </div>
+    }
+</div>
+
+@if (!Model.CategoryGroups.Any())
+{
+    <div class="empty-product-box">
+        Không tìm thấy sản phẩm phù hợp.
+    </div>
+}
+else
+{
+    @foreach (var group in Model.CategoryGroups)
+    {
+        <section class="category-section">
+            <div class="category-section-header">
+                <h3>@group.CategoryName</h3>
+                <span>@group.Products.Count sản phẩm</span>
+            </div>
+
+            <div class="product-grid">
+                @foreach (var item in group.Products)
+                {
+                    var activeDiscount = item.Discounts?
+                    .Where(d => d.IsActive && d.StartDate <= DateTime.Now && d.EndDate >= DateTime.Now)
+                    .OrderByDescending(d => d.DiscountId)
+                    .FirstOrDefault();
+
+                    var priceVm = new ProductPriceViewModel
+                        {
+                            OriginalPrice = item.Price,
+                            FinalPrice = activeDiscount != null
+                        ? (activeDiscount.DiscountType == "Percent"
+                        ? item.Price - (item.Price * activeDiscount.DiscountValue / 100)
+                        : Math.Max(0, item.Price - activeDiscount.DiscountValue))
+                        : item.Price
+                        };
+
+                    var productImage = item.Images?.FirstOrDefault()?.ImageUrl
+                    ?? item.ImageUrl
+                    ?? "/HinhAnh/no-image.png";
+
+                    <div class="product-card">
+                        <div class="product-image-wrapper">
+                            <img src="@productImage"
+                                 alt="@item.Name"
+                                 class="product-img" />
+
+                            @if (!User.IsInRole("Admin"))
+                            {
+                                <button type="button" onclick="openQuickView(@item.ProductId)" class="btn-quickview">
+                                    🔍
+                                </button>
+                            }
+
+                            @if (priceVm.HasDiscount)
+                            {
+                                <span class="discount-badge">-@priceVm.DiscountPercent%</span>
+                            }
+                        </div>
+
+                        <h4>@item.Name</h4>
+
+                        <div class="price">
+                            @if (priceVm.HasDiscount)
+                            {
+                                <div class="new-price">@priceVm.FinalPrice.ToString("N0") đ</div>
+                                <div class="old-price">@priceVm.OriginalPrice.ToString("N0") đ</div>
+                            }
+                            else
+                            {
+                                <div class="new-price">@priceVm.OriginalPrice.ToString("N0") đ</div>
+                            }
+                        </div>
+
+                        <div class="category">@item.Category?.CategoryName</div>
+
+                        <div class="product-actions">
+                            <a asp-controller="Product"
+                               asp-action="Details"
+                               asp-route-id="@item.ProductId"
+                               class="btn-detail">
+                                Chi tiết
+                            </a>
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Product"
+                                   asp-action="Edit"
+                                   asp-route-id="@item.ProductId"
+                                   class="btn-edit">
+                                    ✏️ Sửa
+                                </a>
+
+                                <a asp-controller="ProductDiscount"
+                                   asp-action="Manage"
+                                   asp-route-productId="@item.ProductId"
+                                   class="btn-edit">
+                                    💸 Giảm giá
+                                </a>
+
+                                <form asp-controller="Product"
+                                      asp-action="Delete"
+                                      asp-route-id="@item.ProductId"
+                                      method="post"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm?');"
+                                      class="delete-form">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-delete">
+                                        ❌
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+}
+
+<div id="quickViewModal" class="quickview-modal">
+    <div class="quickview-content">
+        <span class="close-btn" onclick="closeQuickView()">✖</span>
+        <div id="quickViewBody"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openQuickView(id) {
+            fetch('/Product/QuickView/' + id)
+                .then(res => res.text())
+                .then(html => {
+                    const quickViewBody = document.getElementById("quickViewBody");
+                    const quickViewModal = document.getElementById("quickViewModal");
+
+                    quickViewBody.innerHTML = html;
+                    quickViewModal.style.display = "flex";
+
+                    bindQuickViewEvents();
+                })
+                .catch(err => console.error('Fetch error:', err));
+        }
+
+        function closeQuickView() {
+            document.getElementById("quickViewModal").style.display = "none";
+            document.getElementById("quickViewBody").innerHTML = '';
+        }
+
+        function bindQuickViewEvents() {
+            const root = document.getElementById("quickViewBody");
+            if (!root) return;
+
+            const mainImage = root.querySelector("#quickViewMainImage");
+            const thumbImages = root.querySelectorAll(".thumb-img");
+
+            thumbImages.forEach(img => {
+                img.addEventListener("click", function () {
+                    const url = this.getAttribute("data-img") || this.getAttribute("src");
+                    if (!url || !mainImage) return;
+
+                    mainImage.src = url;
+
+                    thumbImages.forEach(x => x.classList.remove("active"));
+                    this.classList.add("active");
+                });
+            });
+
+            const priceEl = root.querySelector("#quickViewPriceDisplay");
+            const variantInput = root.querySelector("#quickViewVariantId");
+            const quantityInput = root.querySelector("#quickViewQuantityInput");
+            const stockInfo = root.querySelector("#quickViewStockInfo");
+            const form = root.querySelector(".quickview-cart-form");
+            const addToCartBtn = root.querySelector("#quickViewAddToCartBtn");
+            const attrInputs = root.querySelectorAll(".quickview-attr-input");
+
+            const variantsDataEl = root.querySelector("#quickViewVariantsData");
+            const baseOriginalPriceEl = root.querySelector("#quickViewBaseOriginalPrice");
+            const baseFinalPriceEl = root.querySelector("#quickViewBaseFinalPrice");
+            const hasVariantsEl = root.querySelector("#quickViewHasVariants");
+
+            const variants = variantsDataEl ? JSON.parse(variantsDataEl.textContent) : [];
+            const baseOriginalPrice = baseOriginalPriceEl ? parseFloat(baseOriginalPriceEl.value || "0") : 0;
+            const baseFinalPrice = baseFinalPriceEl ? parseFloat(baseFinalPriceEl.value || "0") : 0;
+            const hasVariants = hasVariantsEl ? hasVariantsEl.value === "true" : false;
+
+            function formatPrice(price) {
+                return Number(price || 0).toLocaleString('vi-VN') + " đ";
+            }
+
+            function renderPrice(originalPrice, finalPrice, extraPrice = null) {
+                if (!priceEl) return;
+
+                if (finalPrice < originalPrice) {
+                    const percent = Math.round(((originalPrice - finalPrice) / originalPrice) * 100);
+
+                    if (extraPrice !== null && extraPrice > 0) {
+                        priceEl.innerHTML = `
+                                    <div class="price-total">${formatPrice(finalPrice)}</div>
+                                    <div class="price-breakdown price-breakdown-inline">
+                                        <span class="old-price">${formatPrice(originalPrice)}</span>
+                                        <span class="discount-badge">-${percent}%</span>
+                                    </div>
+                                    <div class="price-breakdown price-breakdown-note">
+                                        <span class="base-price">Giá gốc: ${formatPrice(baseOriginalPrice)}</span>
+                                        <span class="variant-price">+ Thuộc tính: ${formatPrice(extraPrice)}</span>
+                                    </div>
+                                `;
+                    } else {
+                        priceEl.innerHTML = `
+                                    <div class="price-total">${formatPrice(finalPrice)}</div>
+                                    <div class="price-breakdown price-breakdown-inline">
+                                        <span class="old-price">${formatPrice(originalPrice)}</span>
+                                        <span class="discount-badge">-${percent}%</span>
+                                    </div>
+                                `;
+                    }
+                } else {
+                    if (extraPrice !== null && extraPrice > 0) {
+                        priceEl.innerHTML = `
+                                    <div class="price-total">${formatPrice(originalPrice)}</div>
+                                    <div class="price-breakdown price-breakdown-note">
+                                        <span class="base-price">Giá gốc: ${formatPrice(baseOriginalPrice)}</span>
+                                        <span class="variant-price">+ Thuộc tính: ${formatPrice(extraPrice)}</span>
+                                    </div>
+                                `;
+                    } else {
+                        priceEl.innerHTML = `<div class="price-total">${formatPrice(originalPrice)}</div>`;
+                    }
+                }
+            }
+
+            function updatePriceDisplay(variantOriginalPrice = null, variantFinalPrice = null, extraPrice = null) {
+                if (variantOriginalPrice !== null && variantFinalPrice !== null) {
+                    renderPrice(variantOriginalPrice, variantFinalPrice, extraPrice);
+                } else {
+                    renderPrice(baseOriginalPrice, baseFinalPrice, null);
+                }
+            }
+
+            function handleAttributeChange() {
+                const selectedValues = Array.from(root.querySelectorAll(".quickview-attr-input:checked"))
+                    .map(input => parseInt(input.value));
+
+                const matchedVariant = variants.find(variant => {
+                    if (!variant || !variant.values) return false;
+                    return selectedValues.length === variant.values.length &&
+                        selectedValues.every(val => variant.values.includes(val));
+                });
+
+                if (matchedVariant && matchedVariant.id) {
+                    if (variantInput) variantInput.value = matchedVariant.id;
+
+                    updatePriceDisplay(
+                        matchedVariant.originalPrice,
+                        matchedVariant.finalPrice,
+                        matchedVariant.attributeExtraPrice
+                    );
+
+                    if (quantityInput) {
+                        const maxQty = Math.max(1, matchedVariant.stock);
+                        quantityInput.max = maxQty;
+                        quantityInput.value = Math.min(Number(quantityInput.value || 1), maxQty);
+                    }
+
+                    if (stockInfo && addToCartBtn) {
+                        if (matchedVariant.stock <= 0) {
+                            stockInfo.textContent = "Hết hàng";
+                            stockInfo.className = "stock-info out-of-stock";
+                            addToCartBtn.disabled = true;
+                            addToCartBtn.textContent = "❌ Hết hàng";
+                        } else if (matchedVariant.stock <= 5) {
+                            stockInfo.textContent = `Chỉ còn ${matchedVariant.stock}`;
+                            stockInfo.className = "stock-info low-stock";
+                            addToCartBtn.disabled = false;
+                            addToCartBtn.textContent = `🛒 Thêm vào giỏ (${formatPrice(matchedVariant.finalPrice)})`;
+                        } else {
+                            stockInfo.textContent = `Còn ${matchedVariant.stock}`;
+                            stockInfo.className = "stock-info in-stock";
+                            addToCartBtn.disabled = false;
+                            addToCartBtn.textContent = `🛒 Thêm vào giỏ (${formatPrice(matchedVariant.finalPrice)})`;
+                        }
+                    }
+                } else {
+                    if (variantInput) variantInput.value = "";
+                    updatePriceDisplay(null, null, null);
+
+                    if (quantityInput) {
+                        quantityInput.max = 999;
+                        quantityInput.value = 1;
+                    }
+
+                    if (stockInfo) {
+                        stockInfo.textContent = "Chọn thuộc tính để xem tồn kho";
+                        stockInfo.className = "stock-info";
+                    }
+
+                    if (addToCartBtn) {
+                        addToCartBtn.disabled = false;
+                        addToCartBtn.textContent = `🛒 Thêm vào giỏ (${formatPrice(baseFinalPrice)})`;
+                    }
+                }
+            }
+
+            if (hasVariants) {
+                attrInputs.forEach(input => {
+                    input.addEventListener("change", handleAttributeChange);
+                });
+
+                if (quantityInput) {
+                    quantityInput.addEventListener("input", function () {
+                        const maxQty = parseInt(this.max) || 999;
+                        if (this.value > maxQty) this.value = maxQty;
+                        if (this.value < 1) this.value = 1;
+                    });
+                }
+
+                if (form) {
+                    form.addEventListener("submit", function (e) {
+                        const qty = parseInt(quantityInput?.value || "1");
+                        const maxQty = parseInt(quantityInput?.max || "999");
+
+                        if (variants.length > 0 && !variantInput?.value) {
+                            e.preventDefault();
+                            alert("❌ Vui lòng chọn thuộc tính!");
+                            return;
+                        }
+
+                        if (qty > maxQty) {
+                            e.preventDefault();
+                            alert("❌ Vượt quá tồn kho!");
+                            return;
+                        }
+                    });
+                }
+
+                updatePriceDisplay(null, null, null);
+                handleAttributeChange();
+            }
+        }
+
+        document.addEventListener('click', e => {
+            if (e.target.id === 'quickViewModal') closeQuickView();
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeQuickView();
+        });
+    </script>
+}

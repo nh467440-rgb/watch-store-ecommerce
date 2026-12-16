@@ -1,0 +1,255 @@
+﻿@model IEnumerable<webBanHang.Models.Entities.ProductDiscount>
+@using webBanHang.Helpers
+
+@{
+    ViewData["Title"] = "Danh sách giảm giá";
+
+    string currentStatus = ViewBag.Status?.ToString() ?? "all";
+    string currentType = ViewBag.Type?.ToString() ?? "";
+    string currentKeyword = ViewBag.Keyword?.ToString() ?? "";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/product-discount.css" asp-append-version="true" />
+}
+
+<div class="container mt-4">
+    <div class="discount-page-heading">
+        <span class="discount-page-heading__badge">Quản trị giảm giá</span>
+        <h2>Danh sách tất cả giảm giá</h2>
+        <p>Theo dõi, lọc và quản lý toàn bộ chương trình giảm giá của sản phẩm và biến thể trong hệ thống.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="mb-3 d-flex gap-2 flex-wrap">
+        <a asp-controller="Product" asp-action="Index" class="btn btn-secondary">← Quay lại sản phẩm</a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Bộ lọc</strong>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Discounted">
+                <div class="discount-filter-grid">
+                    <div class="discount-filter-item">
+                        <label class="form-label">Tìm theo tên sản phẩm</label>
+                        <input type="text"
+                               name="keyword"
+                               value="@currentKeyword"
+                               class="form-control"
+                               placeholder="Nhập tên sản phẩm..." />
+                    </div>
+
+                    <div class="discount-filter-item">
+                        <label class="form-label">Trạng thái</label>
+                        <select name="status" class="form-control">
+                            @if (currentStatus == "all")
+                            {
+                                <option value="all" selected="selected">Tất cả</option>
+                            }
+                            else
+                            {
+                                <option value="all">Tất cả</option>
+                            }
+
+                            @if (currentStatus == "running")
+                            {
+                                <option value="running" selected="selected">Đang chạy</option>
+                            }
+                            else
+                            {
+                                <option value="running">Đang chạy</option>
+                            }
+
+                            @if (currentStatus == "upcoming")
+                            {
+                                <option value="upcoming" selected="selected">Sắp diễn ra</option>
+                            }
+                            else
+                            {
+                                <option value="upcoming">Sắp diễn ra</option>
+                            }
+
+                            @if (currentStatus == "expired")
+                            {
+                                <option value="expired" selected="selected">Hết hạn</option>
+                            }
+                            else
+                            {
+                                <option value="expired">Hết hạn</option>
+                            }
+
+                            @if (currentStatus == "inactive")
+                            {
+                                <option value="inactive" selected="selected">Đã tắt</option>
+                            }
+                            else
+                            {
+                                <option value="inactive">Đã tắt</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="discount-filter-item">
+                        <label class="form-label">Loại áp dụng</label>
+                        <select name="type" class="form-control">
+                            @if (string.IsNullOrEmpty(currentType))
+                            {
+                                <option value="" selected="selected">Tất cả</option>
+                            }
+                            else
+                            {
+                                <option value="">Tất cả</option>
+                            }
+
+                            @if (currentType == "product")
+                            {
+                                <option value="product" selected="selected">Toàn sản phẩm</option>
+                            }
+                            else
+                            {
+                                <option value="product">Toàn sản phẩm</option>
+                            }
+
+                            @if (currentType == "variant")
+                            {
+                                <option value="variant" selected="selected">Theo biến thể</option>
+                            }
+                            else
+                            {
+                                <option value="variant">Theo biến thể</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="discount-filter-actions">
+                    <button type="submit" class="btn btn-primary">Lọc</button>
+                    <a asp-action="Discounted" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="discount-table-card">
+            <div class="discount-table-wrap">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle discount-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ảnh</th>
+                                <th>Sản phẩm</th>
+                                <th>Danh mục</th>
+                                <th>Biến thể</th>
+                                <th>Giá gốc</th>
+                                <th>Giảm giá</th>
+                                <th>Giá sau giảm</th>
+                                <th>Trạng thái</th>
+                                <th>Bắt đầu</th>
+                                <th>Kết thúc</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                decimal originalPrice = item.VariantId.HasValue
+                                ? (item.Variant?.Price ?? item.Product?.Price ?? 0)
+                                : (item.Product?.Price ?? 0);
+
+                                decimal finalPrice = PriceHelper.GetFinalPrice(originalPrice, item);
+
+                                string variantName = "Toàn sản phẩm";
+                                if (item.Variant != null)
+                                {
+                                    variantName = string.Join(" - ", item.Variant.VariantValues.Select(x => x.Value.ValueName));
+                                }
+
+                                var now = DateTime.Now;
+                                string statusText;
+                                string statusClass;
+
+                                if (!item.IsActive)
+                                {
+                                    statusText = "Đã tắt";
+                                    statusClass = "secondary";
+                                }
+                                else if (item.StartDate > now)
+                                {
+                                    statusText = "Sắp diễn ra";
+                                    statusClass = "info";
+                                }
+                                else if (item.EndDate < now)
+                                {
+                                    statusText = "Hết hạn";
+                                    statusClass = "dark";
+                                }
+                                else
+                                {
+                                    statusText = "Đang chạy";
+                                    statusClass = "success";
+                                }
+
+                                <tr>
+                                    <td>@item.DiscountId</td>
+                                    <td>
+                                        <img class="discount-thumb"
+                                             src="@(item.Product?.Images?.FirstOrDefault()?.ImageUrl ?? "/HinhAnh/no-image.png")"
+                                             alt="Ảnh" />
+                                    </td>
+                                    <td class="discount-col-product">@item.Product?.Name</td>
+                                    <td>@item.Product?.Category?.CategoryName</td>
+                                    <td class="discount-col-variant">@variantName</td>
+                                    <td>@originalPrice.ToString("N0") đ</td>
+                                    <td>
+                                        @(item.DiscountType == "Percent"
+                                            ? item.DiscountValue.ToString("N0") + "%"
+                                            : item.DiscountValue.ToString("N0") + " đ")
+                                    </td>
+                                    <td class="discount-final-price">
+                                        @finalPrice.ToString("N0") đ
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@statusClass">@statusText</span>
+                                    </td>
+                                    <td>@item.StartDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@item.EndDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="discount-actions-cell">
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.DiscountId"
+                                           class="btn btn-warning btn-sm">
+                                            ✏️ Sửa
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@item.DiscountId"
+                                              method="post"
+                                              class="discount-inline-form"
+                                              onsubmit="return confirm('Bạn có chắc muốn xóa giảm giá này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-danger btn-sm">🗑 Xóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Không có dữ liệu giảm giá phù hợp với bộ lọc.
+        </div>
+    }
+</div>

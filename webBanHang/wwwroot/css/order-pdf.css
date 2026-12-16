@@ -1,0 +1,88 @@
+﻿body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: #222;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+}
+
+.pdf-page {
+    margin: 30px;
+}
+
+.pdf-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+    .pdf-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .pdf-header p {
+        margin: 6px 0 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+.pdf-section-title {
+    margin-top: 24px;
+    margin-bottom: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 6px;
+}
+
+.pdf-info p {
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+.pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+    .pdf-table th,
+    .pdf-table td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .pdf-table th {
+        background: #f3f3f3;
+        font-weight: 700;
+    }
+
+.text-right {
+    text-align: right !important;
+}
+
+.pdf-summary {
+    margin-top: 20px;
+    width: 360px;
+    margin-left: auto;
+}
+
+.pdf-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed #ccc;
+    gap: 16px;
+}
+
+    .pdf-summary-row.total {
+        font-size: 18px;
+        font-weight: 700;
+        border-bottom: none;
+        margin-top: 8px;
+    }

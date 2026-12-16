@@ -1,0 +1,66 @@
+﻿@model webBanHang.Models.Entities.Order
+
+<h2 style="color:#b91c1c">Khách hàng đã hủy đơn hàng</h2>
+
+<p>Một khách hàng vừa thực hiện hủy đơn hàng trên hệ thống.</p>
+
+<hr />
+
+<p><b>Mã đơn:</b> @Model.OrderCode</p>
+<p><b>Khách hàng:</b> @Model.CustomerName</p>
+<p><b>Email:</b> @Model.Email</p>
+<p><b>SĐT:</b> @Model.Phone</p>
+<p><b>Địa chỉ:</b> @Model.Address</p>
+<p><b>Khu vực:</b> @Model.ShippingRegion - @Model.ShippingCity</p>
+<p><b>Phương thức thanh toán:</b> @(Model.PaymentMethod == "COD" ? "Thanh toán khi nhận hàng" : "Chuyển khoản QR")</p>
+<p><b>Trạng thái mới:</b> @Model.Status</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.CouponCode))
+{
+    <p><b>Mã giảm giá:</b> @Model.CouponCode</p>
+}
+
+<p><b>Tạm tính:</b> @Model.Subtotal.ToString("N0") VNĐ</p>
+<p><b>Phí ship:</b> @Model.ShippingFee.ToString("N0") VNĐ</p>
+<p><b>Giảm giá:</b> @Model.DiscountAmount.ToString("N0") VNĐ</p>
+<p><b>Tổng tiền:</b> @Model.TotalAmount.ToString("N0") VNĐ</p>
+
+@if (Model.PaymentMethod == "QR")
+{
+    <p style="color:#b45309;">
+        <b>Lưu ý:</b> Đơn hàng này được thanh toán bằng QR. Vui lòng kiểm tra và liên hệ lại khách qua email để xử lý hoàn tiền nếu cần.
+    </p>
+}
+
+<hr />
+
+<h3>Chi tiết đơn hàng</h3>
+
+<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse; width:100%;">
+    <thead style="background:#f5f5f5;">
+        <tr>
+            <th align="left">Sản phẩm</th>
+            <th align="center">Số lượng</th>
+            <th align="right">Đơn giá</th>
+            <th align="right">Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+        {
+            foreach (var item in Model.OrderDetails)
+            {
+                <tr>
+                    <td>@(item.Product?.Name ?? "Sản phẩm")</td>
+                    <td align="center">@item.Quantity</td>
+                    <td align="right">@item.Price.ToString("N0") VNĐ</td>
+                    <td align="right">@((item.Price * item.Quantity).ToString("N0")) VNĐ</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<hr />
+
+<p>Vui lòng vào trang <b>Admin</b> để kiểm tra lại trạng thái đơn hàng.</p>

@@ -1,0 +1,56 @@
+﻿@model IEnumerable<webBanHang.Models.Entities.ContactMessage>
+
+@{
+    ViewData["Title"] = "Danh sách liên hệ";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/contact-message-admin.css" />
+}
+<h2>Danh sách liên hệ khách hàng</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th>Khách hàng</th>
+            <th>Email</th>
+            <th>Nội dung</th>
+            <th>Ngày gửi</th>
+            <th>Trạng thái</th>
+            <th>Phản hồi lúc</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Email</td>
+                <td>@item.Message</td>
+                <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+                    @if (item.IsReplied)
+                    {
+                        <span class="badge bg-success">Đã phản hồi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Chưa phản hồi</span>
+                    }
+                </td>
+                <td>
+                    @(item.RepliedAt.HasValue ? item.RepliedAt.Value.ToString("dd/MM/yyyy HH:mm") : "—")
+                </td>
+                <td>
+                    <a asp-controller="ContactMessage" asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Xem</a>
+                    <a asp-controller="ContactMessage" asp-action="Reply" asp-route-id="@item.Id" class="btn btn-primary btn-sm">Phản hồi</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

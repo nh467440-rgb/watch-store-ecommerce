@@ -1,0 +1,77 @@
+﻿@model webBanHang.Models.Entities.Banner
+
+@{
+    ViewData["Title"] = "Sửa Banner";
+}
+
+<link rel="stylesheet" href="~/css/admin-banner.css" />
+
+<h2 class="banner-page-title">✏️ Sửa Banner</h2>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data" class="banner-form-card">
+    @Html.AntiForgeryToken()
+    <input asp-for="BannerId" type="hidden" />
+    <input asp-for="ImageUrl" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">Tiêu đề lớn</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Subtitle" class="form-label">Tiêu đề phụ</label>
+        <input asp-for="Subtitle" class="form-control" />
+        <span asp-validation-for="Subtitle" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Nội dung banner</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ButtonText" class="form-label">Nội dung nút CTA</label>
+        <input asp-for="ButtonText" class="form-control" />
+        <span asp-validation-for="ButtonText" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="LinkUrl" class="form-label">Link của nút</label>
+        <input asp-for="LinkUrl" class="form-control" />
+        <span asp-validation-for="LinkUrl" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ảnh hiện tại</label><br />
+        <img src="@Model.ImageUrl"
+             alt="@Model.Title"
+             class="banner-preview-large" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Chọn ảnh mới (nếu muốn thay)</label>
+        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DisplayOrder" class="form-label">Thứ tự hiển thị</label>
+        <input asp-for="DisplayOrder" class="form-control" />
+        <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Hiển thị banner</label>
+    </div>
+
+    <div class="banner-form-actions">
+        <button type="submit" class="btn btn-success">💾 Cập nhật</button>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

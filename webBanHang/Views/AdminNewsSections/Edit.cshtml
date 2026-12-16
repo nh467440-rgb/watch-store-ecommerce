@@ -1,0 +1,61 @@
+﻿@model webBanHang.Models.Entities.NewsSection
+
+<link rel="stylesheet" href="~/css/admin-news-section.css" asp-append-version="true" />
+
+@{
+    ViewData["Title"] = "Sửa chuyên mục tin tức";
+    var returnUrl = ViewBag.ReturnUrl as string;
+    var backUrl = string.IsNullOrWhiteSpace(returnUrl)
+        ? Url.Action("Index", "AdminNewsSections")
+        : returnUrl;
+}
+
+<div class="news-section-page">
+    <div class="news-section-header">
+        <div>
+            <h1>Sửa chuyên mục tin tức</h1>
+            <p>Cập nhật thông tin và trạng thái hiển thị của chuyên mục.</p>
+        </div>
+
+        <a href="@backUrl" class="news-btn news-btn-secondary">← Quay lại</a>
+    </div>
+
+    <div class="news-section-card">
+        <form asp-action="Edit" method="post" class="news-section-form">
+            <input asp-for="Id" type="hidden" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            <div class="news-section-form-group">
+                <label asp-for="Name">Tên chuyên mục</label>
+                <input asp-for="Name" class="news-section-input" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="news-section-form-group">
+                <label asp-for="Slug">Slug</label>
+                <input asp-for="Slug" class="news-section-input" />
+                <span asp-validation-for="Slug" class="text-danger"></span>
+            </div>
+
+            <div class="news-section-form-group">
+                <label asp-for="Description">Mô tả</label>
+                <textarea asp-for="Description" class="news-section-textarea" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="news-section-checkbox">
+                <input asp-for="IsActive" />
+                <label asp-for="IsActive">Hiển thị</label>
+            </div>
+
+            <div class="news-section-actions">
+                <button type="submit" class="news-btn news-btn-primary">Cập nhật</button>
+                <a href="@backUrl" class="news-btn news-btn-secondary">← Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

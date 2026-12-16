@@ -1,0 +1,210 @@
+﻿@model webBanHang.Models.ViewModels.AdminSystemSettingViewModel
+
+@{
+    ViewData["Title"] = "Cài đặt hệ thống";
+}
+
+<link rel="stylesheet" href="~/css/admin-contact.css" />
+
+<div class="admin-contact-container">
+
+    <h2 class="admin-title">Cài đặt hệ thống</h2>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    <div class="admin-contact-grid">
+
+        <div class="admin-contact-form-box">
+
+            <form asp-controller="AdminSystem"
+                  asp-action="Update"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <h3>Cấu hình Shop</h3>
+
+                <div class="form-group">
+                    <label asp-for="ShopName">Tên shop</label>
+                    <input asp-for="ShopName" class="form-control" placeholder="Tên shop" />
+                    <span asp-validation-for="ShopName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email</label>
+                    <input asp-for="Email" class="form-control" placeholder="Email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Phone">Số điện thoại</label>
+                    <input asp-for="Phone" class="form-control" placeholder="Số điện thoại" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Address">Địa chỉ</label>
+                    <input asp-for="Address" class="form-control" placeholder="Địa chỉ" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <h4>Email hệ thống</h4>
+
+                <div class="form-group">
+                    <label asp-for="SystemEmail">Email hệ thống</label>
+                    <input asp-for="SystemEmail" class="form-control" placeholder="Email hệ thống" />
+                    <span asp-validation-for="SystemEmail" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SystemEmailPassword">Mật khẩu email hệ thống</label>
+                    <input asp-for="SystemEmailPassword"
+                           type="password"
+                           class="form-control"
+                           placeholder="Để trống nếu không đổi mật khẩu email" />
+                    <span asp-validation-for="SystemEmailPassword" class="text-danger"></span>
+
+                    <small>
+                        Hệ thống sẽ giữ nguyên mật khẩu cũ nếu bạn không nhập mật khẩu mới.
+                    </small>
+                </div>
+
+                <hr />
+
+                <h3>Thanh toán &amp; Vận chuyển</h3>
+
+                <div class="form-group">
+                    <label asp-for="City">Thành phố</label>
+                    <select asp-for="City" asp-items="Model.Cities" class="form-control">
+                        <option value="">-- Chọn thành phố --</option>
+                    </select>
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Phương thức thanh toán</label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="PaymentMethods"
+                               value="COD"
+                        @(Model.PaymentMethods != null && Model.PaymentMethods.Contains("COD") ? "checked" : "") />
+                        <span>COD</span>
+                    </label>
+
+                    <label style="margin-left:15px;">
+                        <input type="checkbox"
+                               name="PaymentMethods"
+                               value="QR"
+                        @(Model.PaymentMethods != null && Model.PaymentMethods.Contains("QR") ? "checked" : "") />
+                        <span>QR</span>
+                    </label>
+                </div>
+
+                <div class="form-group bank-field">
+                    <label asp-for="BankName">Ngân hàng</label>
+                    <input asp-for="BankName" class="form-control" placeholder="Ngân hàng" />
+                    <span asp-validation-for="BankName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group bank-field">
+                    <label asp-for="BankAccount">Số tài khoản</label>
+                    <input asp-for="BankAccount" class="form-control" placeholder="Số tài khoản" />
+                    <span asp-validation-for="BankAccount" class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <h3>Liên hệ nhanh góc màn hình</h3>
+
+                <div class="form-group">
+                    <label asp-for="FloatingPhone">Số điện thoại gọi nhanh</label>
+                    <input asp-for="FloatingPhone" class="form-control" placeholder="Số điện thoại click gọi nhanh" />
+                    <span asp-validation-for="FloatingPhone" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="FloatingEmail">Email gửi nhanh</label>
+                    <input asp-for="FloatingEmail" class="form-control" placeholder="Email click gửi nhanh" />
+                    <span asp-validation-for="FloatingEmail" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="FacebookLink">Link Facebook</label>
+                    <input asp-for="FacebookLink" class="form-control" placeholder="Link Facebook" />
+                    <span asp-validation-for="FacebookLink" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="MessengerLink">Link Messenger</label>
+                    <input asp-for="MessengerLink" class="form-control" placeholder="Link Messenger (vd: https://m.me/tenpage)" />
+                    <span asp-validation-for="MessengerLink" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ZaloLink">Link Zalo</label>
+                    <input asp-for="ZaloLink" class="form-control" placeholder="Link Zalo (vd: https://zalo.me/0123456789)" />
+                    <span asp-validation-for="ZaloLink" class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <button type="submit" class="btn-save">
+                    Lưu cài đặt
+                </button>
+
+            </form>
+        </div>
+
+        <div class="admin-contact-info-box">
+
+            <h3>Thông tin hiện tại</h3>
+
+            <table class="admin-contact-table">
+                <tr><th>Email</th><td>@Model.Email</td></tr>
+                <tr><th>Phone</th><td>@Model.Phone</td></tr>
+                <tr><th>Address</th><td>@Model.Address</td></tr>
+                <tr><th>City</th><td>@Model.City</td></tr>
+                <tr><th>Shop</th><td>@Model.ShopName</td></tr>
+                <tr><th>Bank</th><td>@Model.BankName</td></tr>
+                <tr><th>Account</th><td>@Model.BankAccount</td></tr>
+                <tr><th>Hotline nhanh</th><td>@Model.FloatingPhone</td></tr>
+                <tr><th>Email nhanh</th><td>@Model.FloatingEmail</td></tr>
+                <tr><th>Facebook</th><td>@Model.FacebookLink</td></tr>
+                <tr><th>Messenger</th><td>@Model.MessengerLink</td></tr>
+                <tr><th>Zalo</th><td>@Model.ZaloLink</td></tr>
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const qr = document.querySelector('input[value="QR"]');
+        const bankFields = document.querySelectorAll(".bank-field");
+
+        function toggleBank() {
+            bankFields.forEach(x => {
+                x.style.display = (qr && qr.checked) ? "block" : "none";
+            });
+        }
+
+        if (qr) {
+            qr.addEventListener("change", toggleBank);
+        }
+
+        window.addEventListener("load", toggleBank);
+    </script>
+}

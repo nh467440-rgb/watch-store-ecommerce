@@ -1,0 +1,90 @@
+﻿@model webBanHang.Models.Entities.Order
+@{
+    Layout = null;
+
+    var discountAmount = (Model.Subtotal + Model.ShippingFee) - Model.TotalAmount;
+    if (discountAmount < 0)
+    {
+        discountAmount = 0;
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Đơn hàng @Model.OrderCode</title>
+    <link rel="stylesheet" href="~/css/order-pdf.css" />
+</head>
+<body>
+    <div class="pdf-page">
+        <div class="pdf-header">
+            <h1>CHI TIẾT ĐƠN HÀNG</h1>
+            <p>Mã đơn: @Model.OrderCode</p>
+        </div>
+
+        <div class="pdf-section-title">Thông tin đơn hàng</div>
+        <div class="pdf-info">
+            <p><b>Mã đơn:</b> @Model.OrderCode</p>
+            <p><b>Khách hàng:</b> @Model.CustomerName</p>
+            <p><b>Email:</b> @Model.Email</p>
+            <p><b>SĐT:</b> @Model.Phone</p>
+            <p><b>Địa chỉ:</b> @Model.Address</p>
+            <p><b>Khu vực:</b> @Model.ShippingRegion - @Model.ShippingCity</p>
+            <p><b>Ngày đặt:</b> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+            <p>
+                <b>Thanh toán:</b>
+                @(Model.PaymentMethod == "COD" ? "Thanh toán khi nhận hàng" : "Chuyển khoản QR")
+            </p>
+            <p><b>Trạng thái:</b> @Model.Status</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.CouponCode))
+            {
+                <p><b>Mã giảm giá:</b> @Model.CouponCode</p>
+            }
+        </div>
+
+        <div class="pdf-section-title">Danh sách sản phẩm</div>
+        <table class="pdf-table">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th class="text-right">Giá</th>
+                    <th class="text-right">Số lượng</th>
+                    <th class="text-right">Tổng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.OrderDetails)
+                {
+                    <tr>
+                        <td>@item.Product?.Name</td>
+                        <td class="text-right">@item.Price.ToString("N0") đ</td>
+                        <td class="text-right">@item.Quantity</td>
+                        <td class="text-right">@((item.Price * item.Quantity).ToString("N0")) đ</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="pdf-summary">
+            <div class="pdf-summary-row">
+                <span>Tạm tính</span>
+                <span>@Model.Subtotal.ToString("N0") đ</span>
+            </div>
+            <div class="pdf-summary-row">
+                <span>Phí vận chuyển</span>
+                <span>@Model.ShippingFee.ToString("N0") đ</span>
+            </div>
+            <div class="pdf-summary-row">
+                <span>Giảm giá</span>
+                <span>@discountAmount.ToString("N0") đ</span>
+            </div>
+            <div class="pdf-summary-row total">
+                <span>Tổng thanh toán</span>
+                <span>@Model.TotalAmount.ToString("N0") đ</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
